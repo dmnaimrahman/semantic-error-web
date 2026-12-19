@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {
   AlertTriangle,
   CheckCircle2,
+  CreditCard,
   Download,
   ExternalLink,
   Eye,
@@ -12,23 +13,30 @@ import {
   Globe,
   Inbox,
   Layers,
+  LayoutDashboard,
   LayoutGrid,
   Lock,
   LogOut,
   MessageSquareQuote,
   Palette,
   Plus,
+  Receipt,
   RotateCcw,
   Save,
   Settings2,
   Sparkles,
   Trash2,
   Upload,
+  UserPlus,
+  Users,
 } from 'lucide-react';
+import { calculateInvoiceTotals, formatMoney } from '@/lib/invoiceUtils';
 import {
   BlogPost,
+  ClientRecord,
   CustomPage,
   FaqItem,
+  Invoice,
   LeadInquiry,
   LogoMode,
   NavLink,
@@ -38,9 +46,15 @@ import {
   SiteConfig,
   Specialty,
 } from '@/types/site';
+import { ClientsManager } from './ClientsManager';
 import { ImageField } from './ImageField';
+import { InvoicesManager } from './InvoicesManager';
 
 type AdminTab =
+  | 'dashboard'
+  | 'invoices'
+  | 'clients'
+  | 'leads'
   | 'brand'
   | 'navigation'
   | 'hero'
@@ -50,11 +64,25 @@ type AdminTab =
   | 'reviews'
   | 'pages'
   | 'blog'
-  | 'leads'
   | 'visibility'
   | 'backup';
 
-const TABS: { id: AdminTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+const WORKSPACE_TABS: {
+  id: AdminTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'invoices', label: 'Invoices & Billing', icon: Receipt },
+  { id: 'clients', label: 'Clients CRM', icon: Users },
+  { id: 'leads', label: 'Lead Inquiries', icon: Inbox },
+];
+
+const CMS_TABS: {
+  id: AdminTab;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+}[] = [
   { id: 'brand', label: 'Brand & SEO', icon: Palette },
   { id: 'navigation', label: 'Header & Footer', icon: Globe },
   { id: 'hero', label: 'Hero & Pillars', icon: Sparkles },
@@ -64,7 +92,6 @@ const TABS: { id: AdminTab; label: string; icon: React.ComponentType<{ className
   { id: 'reviews', label: 'Reviews & FAQ', icon: MessageSquareQuote },
   { id: 'pages', label: 'All Pages', icon: FileText },
   { id: 'blog', label: 'Blog Posts', icon: FileText },
-  { id: 'leads', label: 'Lead Inquiries', icon: Inbox },
   { id: 'visibility', label: 'Section Toggles', icon: Eye },
   { id: 'backup', label: 'Import / Export', icon: Download },
 ];
@@ -88,12 +115,16 @@ export function AdminClient({
   const [loggingIn, setLoggingIn] = useState(false);
 
   const [config, setConfig] = useState<SiteConfig>(initialConfig);
-  const [activeTab, setActiveTab] = useState<AdminTab>('brand');
+  const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     null
   );
   const [leads, setLeads] = useState<LeadInquiry[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [clients, setClients] = useState<ClientRecord[]>([]);
+  const [draftInvoiceClient, setDraftInvoiceClient] =
+    useState<ClientRecord | null>(null);
   const [loadingLeads, setLoadingLeads] = useState(false);
 
   function notify(type: 'ok' | 'err', text: string) {
@@ -101,13 +132,25 @@ export function AdminClient({
     setTimeout(() => setToast(null), 4500);
   }
 
-  async function fetchLeads() {
+  async function fetchWorkspaceData() {
     setLoadingLeads(true);
     try {
-      const res = await fetch('/api/leads');
-      if (res.ok) {
-        const data = (await res.json()) as { leads: LeadInquiry[] };
-        setLeads(data.leads || []);
+      const [leadsRes, invRes, cliRes] = await Promise.all([
+        fetch('/api/leads'),
+        fetch('/api/invoices'),
+        fetch('/api/clients'),
+      ]);
+      if (leadsRes.ok) {
+        const d = (await leadsRes.json()) as { leads: LeadInquiry[] };
+        setLeads(d.leads || []);
+      }
+      if (invRes.ok) {
+        const d = (await invRes.json()) as { invoices: Invoice[] };
+        setInvoices(d.invoices || []);
+      }
+      if (cliRes.ok) {
+        const d = (await cliRes.json()) as { clients: ClientRecord[] };
+        setClients(d.clients || []);
       }
     } finally {
       setLoadingLeads(false);
@@ -115,10 +158,38 @@ export function AdminClient({
   }
 
   useEffect(() => {
-    if (authed && activeTab === 'leads') {
-      fetchLeads();
+    if (authed) {
+      fetchWorkspaceData();
     }
-  }, [authed, activeTab]);
+  }, [authed]);
+
+  async function convertLeadToClient(lead: LeadInquiry) {
+    try {
+      const res = await fetch('/api/clients', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: lead.name,
+          email: lead.email,
+          company: lead.company || '',
+          country: 'UK / USA',
+          notes: `Converted from Lead (${lead.specialty || 'Inquiry'} · ${lead.budget || ''})`,
+        }),
+      });
+      const data = (await res.json()) as {
+        clients?: ClientRecord[];
+        error?: string;
+      };
+      if (!res.ok || !data.clients) {
+        throw new Error(data.error || 'Failed to convert lead');
+      }
+      setClients(data.clients);
+      await handleLeadStatus(lead.id, 'contacted');
+      notify('ok', `${lead.name} added to Clients CRM!`);
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Conversion failed');
+    }
+  }
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -383,31 +454,284 @@ export function AdminClient({
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-12">
         {/* Sidebar Tabs */}
         <aside className="lg:col-span-3">
-          <div className="sticky top-20 flex flex-row gap-1 overflow-x-auto rounded-2xl border border-white/10 bg-black p-2 lg:flex-col">
-            {TABS.map((t) => {
-              const Icon = t.icon;
-              const active = activeTab === t.id;
-              return (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setActiveTab(t.id)}
-                  className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-medium transition ${
-                    active
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white'
-                  }`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{t.label}</span>
-                </button>
-              );
-            })}
+          <div className="sticky top-20 space-y-4 rounded-2xl border border-white/10 bg-black p-3">
+            <div>
+              <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+                Sales &amp; CRM
+              </p>
+              <div className="flex flex-row gap-1 overflow-x-auto lg:flex-col">
+                {WORKSPACE_TABS.map((t) => {
+                  const Icon = t.icon;
+                  const active = activeTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setActiveTab(t.id)}
+                      className={`flex shrink-0 items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-medium transition ${
+                        active
+                          ? 'bg-indigo-600 text-white'
+                          : 'text-zinc-300 hover:bg-white/[0.04] hover:text-white'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5">
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span>{t.label}</span>
+                      </span>
+                      {t.id === 'leads' &&
+                        leads.filter((l) => l.status === 'new').length > 0 && (
+                          <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                            {leads.filter((l) => l.status === 'new').length}
+                          </span>
+                        )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="border-t border-white/10 pt-3">
+              <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+                Site Settings &amp; CMS
+              </p>
+              <div className="flex flex-row gap-1 overflow-x-auto lg:flex-col">
+                {CMS_TABS.map((t) => {
+                  const Icon = t.icon;
+                  const active = activeTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setActiveTab(t.id)}
+                      className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2 text-left text-xs font-medium transition ${
+                        active
+                          ? 'bg-indigo-600 text-white'
+                          : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{t.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </aside>
 
         {/* Main Editor Area */}
         <div className="lg:col-span-9 space-y-6">
+          {/* 0. DASHBOARD OVERVIEW */}
+          {activeTab === 'dashboard' && (() => {
+            const paidTotal = invoices
+              .filter((i) => i.status === 'paid')
+              .reduce((s, i) => s + calculateInvoiceTotals(i).total, 0);
+            const pendingTotal = invoices
+              .filter((i) => i.status === 'sent' || i.status === 'overdue')
+              .reduce((s, i) => s + calculateInvoiceTotals(i).total, 0);
+            const newLeadsCount = leads.filter((l) => l.status === 'new').length;
+
+            return (
+              <div className="space-y-6">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-950/30 to-black p-5">
+                    <div className="flex items-center justify-between text-xs text-emerald-300">
+                      <span>Paid Revenue</span>
+                      <CreditCard className="h-4 w-4" />
+                    </div>
+                    <p className="mt-2 font-display text-3xl font-bold text-white">
+                      ${paidTotal.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                    </p>
+                    <p className="mt-1 text-[11px] text-zinc-500">
+                      {invoices.filter((i) => i.status === 'paid').length} paid invoice(s)
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-950/30 to-black p-5">
+                    <div className="flex items-center justify-between text-xs text-indigo-300">
+                      <span>Outstanding</span>
+                      <Receipt className="h-4 w-4" />
+                    </div>
+                    <p className="mt-2 font-display text-3xl font-bold text-white">
+                      ${pendingTotal.toLocaleString('en-US', { maximumFractionDigits: 0 })}
+                    </p>
+                    <p className="mt-1 text-[11px] text-zinc-500">
+                      {invoices.filter((i) => i.status === 'sent' || i.status === 'overdue').length} awaiting payment
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-white/12 bg-black p-5">
+                    <div className="flex items-center justify-between text-xs text-zinc-400">
+                      <span>Clients CRM</span>
+                      <Users className="h-4 w-4 text-indigo-400" />
+                    </div>
+                    <p className="mt-2 font-display text-3xl font-bold text-white">
+                      {clients.length}
+                    </p>
+                    <p className="mt-1 text-[11px] text-zinc-500">
+                      Active client profiles
+                    </p>
+                  </div>
+
+                  <div className="rounded-2xl border border-white/12 bg-black p-5">
+                    <div className="flex items-center justify-between text-xs text-zinc-400">
+                      <span>Lead Inquiries</span>
+                      <Inbox className="h-4 w-4 text-emerald-400" />
+                    </div>
+                    <p className="mt-2 font-display text-3xl font-bold text-white">
+                      {leads.length}
+                    </p>
+                    <p className="mt-1 text-[11px] text-emerald-400">
+                      {newLeadsCount} new unread
+                    </p>
+                  </div>
+                </div>
+
+                {/* Quick Actions */}
+                <div className="flex flex-wrap gap-3 rounded-2xl border border-white/10 bg-black p-5">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('invoices')}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-indigo-500"
+                  >
+                    <Plus className="h-4 w-4" /> New Invoice
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('clients')}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white hover:bg-white/10"
+                  >
+                    <UserPlus className="h-4 w-4" /> Add Client
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('brand')}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white hover:bg-white/10"
+                  >
+                    <Settings2 className="h-4 w-4" /> Site Settings
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('pages')}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white hover:bg-white/10"
+                  >
+                    <FileText className="h-4 w-4" /> Manage Pages
+                  </button>
+                </div>
+
+                {/* Recent Invoices & Recent Leads */}
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <div className="rounded-2xl border border-white/10 bg-black p-5">
+                    <div className="mb-4 flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-white">Recent Invoices</h3>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('invoices')}
+                        className="text-xs text-indigo-400 hover:underline"
+                      >
+                        View all →
+                      </button>
+                    </div>
+                    {invoices.length === 0 ? (
+                      <p className="text-xs text-zinc-500">No invoices yet.</p>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {invoices.slice(0, 4).map((inv) => (
+                          <div
+                            key={inv.id}
+                            className="flex items-center justify-between rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs"
+                          >
+                            <div>
+                              <p className="font-semibold text-white">
+                                {inv.clientName}
+                              </p>
+                              <p className="font-mono text-[10px] text-zinc-500">
+                                {inv.invoiceNumber} · /invoice/{inv.code}
+                              </p>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-bold text-white">
+                                {formatMoney(
+                                  calculateInvoiceTotals(inv).total,
+                                  inv.currency
+                                )}
+                              </p>
+                              <p className="text-[10px] uppercase text-indigo-400">
+                                {inv.status}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="rounded-2xl border border-white/10 bg-black p-5">
+                    <div className="mb-4 flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-white">Recent Leads</h3>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('leads')}
+                        className="text-xs text-indigo-400 hover:underline"
+                      >
+                        View all →
+                      </button>
+                    </div>
+                    {leads.length === 0 ? (
+                      <p className="text-xs text-zinc-500">No inquiries yet.</p>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {leads.slice(0, 4).map((lead) => (
+                          <div
+                            key={lead.id}
+                            className="flex items-center justify-between rounded-xl border border-white/10 bg-zinc-950 px-3.5 py-2.5 text-xs"
+                          >
+                            <div>
+                              <p className="font-semibold text-white">
+                                {lead.name}
+                              </p>
+                              <p className="text-[11px] text-zinc-400">
+                                {lead.specialty || 'Inquiry'} · {lead.budget || 'N/A'}
+                              </p>
+                            </div>
+                            <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] uppercase text-zinc-300">
+                              {lead.status}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* INVOICES TAB */}
+          {activeTab === 'invoices' && (
+            <InvoicesManager
+              invoices={invoices}
+              setInvoices={setInvoices}
+              clients={clients}
+              specialties={config.specialties.items}
+              notify={notify}
+              draftFromClient={draftInvoiceClient}
+              clearDraftClient={() => setDraftInvoiceClient(null)}
+            />
+          )}
+
+          {/* CLIENTS CRM TAB */}
+          {activeTab === 'clients' && (
+            <ClientsManager
+              clients={clients}
+              setClients={setClients}
+              notify={notify}
+              onCreateInvoiceForClient={(cli) => {
+                setDraftInvoiceClient(cli);
+                setActiveTab('invoices');
+              }}
+            />
+          )}
           {/* 1. BRAND & SEO */}
           {activeTab === 'brand' && (
             <div className="space-y-6 rounded-2xl border border-white/10 bg-black p-6">
@@ -2128,7 +2452,7 @@ export function AdminClient({
                 </h2>
                 <button
                   type="button"
-                  onClick={fetchLeads}
+                  onClick={fetchWorkspaceData}
                   className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-zinc-300 hover:bg-white/10"
                 >
                   Refresh
@@ -2162,6 +2486,13 @@ export function AdminClient({
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => convertLeadToClient(lead)}
+                            className="rounded border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-medium text-indigo-200 hover:bg-indigo-500/20"
+                          >
+                            + Convert to Client
+                          </button>
                           <select
                             value={lead.status}
                             onChange={(e) =>

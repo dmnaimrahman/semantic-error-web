@@ -150,6 +150,48 @@ export interface LeadInquiry {
   status: 'new' | 'contacted' | 'archived';
 }
 
+export type CurrencyCode = 'USD' | 'GBP' | 'EUR' | 'BDT';
+
+export interface InvoiceItem {
+  id: string;
+  title: string;
+  description?: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface Invoice {
+  id: string;
+  code: string;
+  invoiceNumber: string;
+  clientId?: string;
+  clientName: string;
+  clientEmail: string;
+  clientCompany?: string;
+  clientAddress?: string;
+  currency: CurrencyCode;
+  status: 'draft' | 'sent' | 'paid' | 'overdue';
+  issueDate: string;
+  dueDate: string;
+  items: InvoiceItem[];
+  discount: number;
+  taxPercent: number;
+  notes?: string;
+  paymentTerms?: string;
+  createdAt: string;
+}
+
+export interface ClientRecord {
+  id: string;
+  name: string;
+  email: string;
+  company?: string;
+  phone?: string;
+  country?: string;
+  notes?: string;
+  createdAt: string;
+}
+
 export interface SectionVisibility {
   proofBar: boolean;
   pillars: boolean;

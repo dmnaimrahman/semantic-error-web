@@ -3,7 +3,12 @@ import path from 'node:path';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { put, list } from '@vercel/blob';
 import { defaultSiteData } from '@/data/defaultSiteData';
-import { LeadInquiry, SiteConfig } from '@/types/site';
+import {
+  ClientRecord,
+  Invoice,
+  LeadInquiry,
+  SiteConfig,
+} from '@/types/site';
 
 export type StorageBackend =
   | 'supabase'
@@ -345,4 +350,95 @@ export async function deleteLead(id: string): Promise<LeadInquiry[]> {
   const filtered = leads.filter((l) => l.id !== id);
   await saveLeads(filtered);
   return filtered;
+}
+
+// ---------- Generic JSON collection helper (stored in semantic_error_config or local file) ----------
+async function getCollection<T>(docId: string, localFilename: string): Promise<T[]> {
+  const backend = getStorageBackend();
+  try {
+    if (backend === 'supabase') {
+      const supabase = getSupabaseClient()!;
+      const { data, error } = await supabase
+        .from('semantic_error_config')
+        .select('config')
+        .eq('id', docId)
+        .maybeSingle();
+      if (error || !data?.config) return [];
+      const parsed = data.config as { items?: T[] };
+      return Array.isArray(parsed.items) ? parsed.items : [];
+    }
+    if (backend === 'upstash-redis') {
+      return (await redisGet<T[]>(`semantic-error:${docId}`)) || [];
+    }
+    if (backend === 'vercel-blob') {
+      return (await blobGetJson<T[]>(`config/${localFilename}`)) || [];
+    }
+    const raw = await fs.readFile(path.join(LOCAL_DATA_DIR, localFilename), 'utf-8');
+    return JSON.parse(raw) as T[];
+  } catch {
+    return [];
+  }
+}
+
+async function saveCollection<T>(
+  docId: string,
+  localFilename: string,
+  items: T[]
+): Promise<void> {
+  const backend = getStorageBackend();
+  if (backend === 'supabase') {
+    const supabase = getSupabaseClient()!;
+    const { error } = await supabase.from('semantic_error_config').upsert(
+      {
+        id: docId,
+        config: { items },
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'id' }
+    );
+    if (error) throw new Error(`Supabase save failed: ${error.message}`);
+    return;
+  }
+  if (backend === 'upstash-redis') {
+    await redisSet(`semantic-error:${docId}`, items);
+    return;
+  }
+  if (backend === 'vercel-blob') {
+    await blobSetJson(`config/${localFilename}`, items);
+    return;
+  }
+  await fs.mkdir(LOCAL_DATA_DIR, { recursive: true });
+  await fs.writeFile(
+    path.join(LOCAL_DATA_DIR, localFilename),
+    JSON.stringify(items, null, 2),
+    'utf-8'
+  );
+}
+
+export async function getInvoices(): Promise<Invoice[]> {
+  return getCollection<Invoice>('invoices', 'invoices.json');
+}
+
+export async function saveInvoices(invoices: Invoice[]): Promise<void> {
+  await saveCollection<Invoice>('invoices', 'invoices.json', invoices);
+}
+
+export async function getInvoiceByCode(code: string): Promise<Invoice | null> {
+  const invoices = await getInvoices();
+  const normalized = code.trim().toUpperCase();
+  return (
+    invoices.find(
+      (inv) =>
+        inv.code.toUpperCase() === normalized ||
+        inv.invoiceNumber.toUpperCase() === normalized
+    ) || null
+  );
+}
+
+export async function getClients(): Promise<ClientRecord[]> {
+  return getCollection<ClientRecord>('clients', 'clients.json');
+}
+
+export async function saveClients(clients: ClientRecord[]): Promise<void> {
+  await saveCollection<ClientRecord>('clients', 'clients.json', clients);
 }
