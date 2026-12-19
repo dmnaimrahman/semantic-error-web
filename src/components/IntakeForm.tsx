@@ -4,20 +4,34 @@ import { useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Loader2 } from 'lucide-react';
 import { Specialty } from '@/types/site';
 
+const FALLBACK_BUDGETS = [
+  '$2,500 – $5,000 (£2,000 – £4,000)',
+  '$5,000 – $10,000 (£4,000 – £8,000)',
+  '$10,000 – $25,000 (£8,000 – £20,000)',
+  '$25,000+ (£20,000+)',
+];
+
 interface IntakeFormProps {
   specialties: Specialty[];
+  budgetOptions?: string[];
   submitText?: string;
 }
 
 export function IntakeForm({
   specialties,
+  budgetOptions,
   submitText = 'SEND PROJECT INQUIRY',
 }: IntakeFormProps) {
+  const budgets =
+    budgetOptions && budgetOptions.length > 0
+      ? budgetOptions
+      : FALLBACK_BUDGETS;
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [specialty, setSpecialty] = useState(specialties[0]?.title || '');
-  const [budget, setBudget] = useState('$3,500 – $7,500');
+  const [budget, setBudget] = useState(budgets[0] || '');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -65,7 +79,7 @@ export function IntakeForm({
           Inquiry Received — Thank You!
         </h3>
         <p className="mt-2 max-w-md text-sm text-zinc-400">
-          Your project details have been saved. Our team will review your goals and get back to you within 24 hours.
+          Your project details have been saved. Our UK & US team will review your goals and get back to you within 24 hours.
         </p>
         <button
           type="button"
@@ -103,7 +117,7 @@ export function IntakeForm({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="alex@company.com"
+            placeholder="alex@company.co.uk"
             className="w-full rounded-lg border border-white/15 bg-black/70 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:border-indigo-500 focus:outline-none"
           />
         </div>
@@ -118,7 +132,7 @@ export function IntakeForm({
             type="text"
             value={company}
             onChange={(e) => setCompany(e.target.value)}
-            placeholder="Acme Inc."
+            placeholder="Acme Ltd / Inc."
             className="w-full rounded-lg border border-white/15 bg-black/70 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:border-indigo-500 focus:outline-none"
           />
         </div>
@@ -150,10 +164,11 @@ export function IntakeForm({
             onChange={(e) => setBudget(e.target.value)}
             className="w-full rounded-lg border border-white/15 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
           >
-            <option value="$1,500 – $3,500">$1,500 – $3,500</option>
-            <option value="$3,500 – $7,500">$3,500 – $7,500</option>
-            <option value="$7,500 – $15,000">$7,500 – $15,000</option>
-            <option value="$15,000+">$15,000+</option>
+            {budgets.map((b, i) => (
+              <option key={i} value={b}>
+                {b}
+              </option>
+            ))}
           </select>
         </div>
       </div>

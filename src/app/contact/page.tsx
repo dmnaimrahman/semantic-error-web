@@ -83,6 +83,7 @@ export default async function ContactPage() {
               </h2>
               <IntakeForm
                 specialties={config.specialties.items}
+                budgetOptions={config.intakeForm.budgetOptions}
                 submitText={config.intakeForm.submitText}
               />
             </div>

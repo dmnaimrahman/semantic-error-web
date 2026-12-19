@@ -296,7 +296,7 @@ export function HomeClient({ config }: { config: SiteConfig }) {
                 key={pillar.id}
                 className="group relative overflow-hidden rounded-2xl border border-white/12 bg-[#07070a] p-6 transition hover:border-indigo-500/40"
               >
-                <div className="relative mb-6 flex h-36 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-gradient-to-b from-indigo-950/50 to-black">
+                <div className="relative mb-6 flex h-40 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#040407] p-4">
                   {pillar.imageUrl ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
@@ -305,12 +305,21 @@ export function HomeClient({ config }: { config: SiteConfig }) {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <>
-                      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.35),transparent_70%)]" />
-                      <span className="relative rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-[11px] font-semibold tracking-widest text-indigo-200">
-                        {pillar.badge}
-                      </span>
-                    </>
+                    <div className="relative flex h-full w-full flex-col justify-between">
+                      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(99,102,241,0.28),transparent_70%)]" />
+                      <div className="relative flex items-center justify-between">
+                        <span className="rounded-full border border-indigo-400/30 bg-indigo-500/15 px-2.5 py-0.5 text-[10px] font-semibold tracking-widest text-indigo-200">
+                          {pillar.badge}
+                        </span>
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                      </div>
+                      <div className="relative grid grid-cols-4 items-end gap-1.5 pt-4">
+                        <div className="h-6 rounded-sm bg-white/10" />
+                        <div className="h-10 rounded-sm bg-indigo-500/35" />
+                        <div className="h-14 rounded-sm bg-indigo-500/60" />
+                        <div className="h-16 rounded-sm bg-gradient-to-t from-indigo-500 to-blue-400 shadow-[0_0_16px_rgba(99,102,241,0.5)]" />
+                      </div>
+                    </div>
                   )}
                 </div>
                 <h3 className="text-xl font-semibold text-white">
@@ -462,7 +471,7 @@ export function HomeClient({ config }: { config: SiteConfig }) {
                 className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/12 bg-[#07070a] transition hover:border-white/30"
               >
                 <div>
-                  <div className="relative flex h-44 items-center justify-center overflow-hidden border-b border-white/10 bg-gradient-to-br from-indigo-950/50 via-zinc-950 to-black p-5">
+                  <div className="relative flex h-48 items-center justify-center overflow-hidden border-b border-white/10 bg-[#050508] p-4">
                     {item.imageUrl ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -471,13 +480,29 @@ export function HomeClient({ config }: { config: SiteConfig }) {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <div className="text-center">
-                        <span className="inline-block rounded-full border border-indigo-500/30 bg-indigo-500/15 px-3 py-1 text-xs font-bold text-indigo-300">
-                          {item.metric}
-                        </span>
-                        <p className="mt-2 font-display text-lg font-bold text-white/90">
-                          {item.client}
-                        </p>
+                      <div className="relative flex h-full w-full flex-col justify-between rounded-lg border border-white/10 bg-gradient-to-br from-indigo-950/40 via-black to-black p-3.5">
+                        <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                          <div className="flex items-center gap-1.5">
+                            <span className="h-2 w-2 rounded-full bg-zinc-700" />
+                            <span className="h-2 w-2 rounded-full bg-zinc-700" />
+                            <span className="ml-1 font-mono text-[10px] text-zinc-400">
+                              {item.client}
+                            </span>
+                          </div>
+                          <span className="rounded-full border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-0.5 text-[10px] font-bold text-indigo-300">
+                            {item.metric}
+                          </span>
+                        </div>
+                        <div className="my-auto grid grid-cols-3 gap-2 pt-2">
+                          <div className="col-span-2 space-y-1.5">
+                            <div className="h-2 w-3/4 rounded bg-white/15" />
+                            <div className="h-2 w-1/2 rounded bg-white/10" />
+                            <div className="mt-2 h-7 rounded border border-indigo-500/25 bg-indigo-500/10" />
+                          </div>
+                          <div className="rounded border border-white/10 bg-white/[0.03] p-2 flex flex-col justify-end">
+                            <div className="h-8 rounded-sm bg-gradient-to-t from-indigo-600/60 to-blue-400/70" />
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -681,13 +706,13 @@ export function HomeClient({ config }: { config: SiteConfig }) {
                   }`}
                 >
                   <div>
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-start justify-between gap-3">
                       <h3 className="text-2xl font-bold text-white">
                         {tier.name}
                       </h3>
                       {tier.badge && (
                         <span
-                          className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
+                          className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${
                             tier.highlighted
                               ? 'bg-indigo-600 text-white'
                               : 'border border-amber-500/30 bg-amber-500/10 text-amber-300'
@@ -784,7 +809,7 @@ export function HomeClient({ config }: { config: SiteConfig }) {
                 </div>
 
                 <div className="md:col-span-5">
-                  <div className="flex h-28 items-center justify-center overflow-hidden rounded-xl border border-indigo-500/20 bg-gradient-to-br from-indigo-950/45 to-black">
+                  <div className="flex h-32 items-center justify-center overflow-hidden rounded-xl border border-indigo-500/20 bg-gradient-to-br from-indigo-950/35 via-[#050509] to-black p-4">
                     {step.imageUrl ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
@@ -793,9 +818,26 @@ export function HomeClient({ config }: { config: SiteConfig }) {
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <span className="font-mono text-xs tracking-[0.2em] text-indigo-300">
-                        {step.visualTag}
-                      </span>
+                      <div className="flex h-full w-full flex-col justify-between">
+                        <div className="flex items-center justify-between">
+                          <span className="font-mono text-[10px] tracking-[0.18em] text-indigo-300">
+                            {step.visualTag}
+                          </span>
+                          <span className="rounded bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] text-indigo-200">
+                            STEP {step.number}
+                          </span>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                            <div className="h-2 flex-1 rounded bg-white/15" />
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="h-2 w-2 rounded-full bg-indigo-400" />
+                            <div className="h-2 w-2/3 rounded bg-white/10" />
+                          </div>
+                        </div>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -823,6 +865,7 @@ export function HomeClient({ config }: { config: SiteConfig }) {
               </div>
               <IntakeForm
                 specialties={config.specialties.items}
+                budgetOptions={config.intakeForm.budgetOptions}
                 submitText={config.intakeForm.submitText}
               />
             </div>

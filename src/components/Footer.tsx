@@ -79,12 +79,6 @@ export function Footer({ config }: { config: SiteConfig }) {
             <Link href="/privacy-policy" className="hover:text-zinc-300">
               Privacy Policy
             </Link>
-            <Link
-              href="/admin"
-              className="rounded border border-white/10 px-2 py-0.5 text-zinc-400 transition hover:border-indigo-500/40 hover:text-indigo-300"
-            >
-              Admin Panel
-            </Link>
           </div>
         </div>
       </div>

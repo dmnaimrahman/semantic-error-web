@@ -1322,6 +1322,51 @@ export function AdminClient({
                   </div>
                 ))}
               </div>
+
+              <div className="space-y-4 border-t border-white/10 pt-5">
+                <h2 className="text-lg font-bold text-white">
+                  Contact Form &amp; Estimate Budget Options
+                </h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <InputField
+                    label="Form Section Title"
+                    value={config.intakeForm.title}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        intakeForm: { ...config.intakeForm, title: v },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="Submit Button Text"
+                    value={config.intakeForm.submitText}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        intakeForm: { ...config.intakeForm, submitText: v },
+                      })
+                    }
+                  />
+                </div>
+                <TextareaField
+                  label="Estimate Budget Dropdown Options (one per line)"
+                  rows={5}
+                  value={(config.intakeForm.budgetOptions || []).join('\n')}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      intakeForm: {
+                        ...config.intakeForm,
+                        budgetOptions: v
+                          .split('\n')
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                      },
+                    })
+                  }
+                />
+              </div>
             </div>
           )}
 

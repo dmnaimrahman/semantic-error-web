@@ -246,6 +246,7 @@ export interface SiteConfig {
     title: string;
     subtitle: string;
     submitText: string;
+    budgetOptions: string[];
   };
   reviews: {
     title: string;
