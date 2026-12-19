@@ -31,13 +31,14 @@ export function CtaButton({
         {label}
       </span>
       <span
-        className={`inline-flex w-11 items-center justify-center rounded-md border transition-all duration-200 ${
+        className={`mz-arrow-box inline-flex w-11 items-center justify-center rounded-md border transition-all duration-200 ${
           isSolid
             ? 'border-white/30 bg-white/[0.06] text-white group-hover:border-indigo-400 group-hover:bg-indigo-500/20'
             : 'border-white/25 bg-white/[0.03] text-white group-hover:border-white/50 group-hover:bg-white/[0.08]'
         }`}
       >
-        <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        <ArrowUpRight className="mz-arrow-primary h-4 w-4" />
+        <ArrowUpRight className="mz-arrow-secondary h-4 w-4" />
       </span>
     </Link>
   );

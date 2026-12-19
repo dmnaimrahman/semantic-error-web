@@ -297,6 +297,18 @@ export interface SiteConfig {
       title: string;
       body: string;
     };
+    personalBranding: {
+      badge: string;
+      title: string;
+      subtitle: string;
+      heroImage: string;
+      stats: { label: string; value: string }[];
+      deliverables: { title: string; description: string }[];
+      processSteps: { number: string; title: string; description: string }[];
+      packageTitle: string;
+      packagePrice: string;
+      packageFeatures: string[];
+    };
   };
   customPages: CustomPage[];
   blogPosts: BlogPost[];

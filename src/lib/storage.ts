@@ -162,6 +162,10 @@ function mergeWithDefaults(partial: Partial<SiteConfig> | null): SiteConfig {
         ...defaultSiteData.pages.privacyPolicy,
         ...(partial.pages?.privacyPolicy || {}),
       },
+      personalBranding: {
+        ...defaultSiteData.pages.personalBranding,
+        ...(partial.pages?.personalBranding || {}),
+      },
     },
     customPages: Array.isArray(partial.customPages)
       ? partial.customPages

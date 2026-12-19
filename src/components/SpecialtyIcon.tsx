@@ -2,13 +2,16 @@ import {
   Bot,
   Code2,
   Compass,
+  Film,
   Globe,
   Megaphone,
+  MousePointerClick,
   Search,
   Share2,
   Sparkles,
   Target,
   TrendingUp,
+  UserCheck,
   Workflow,
 } from 'lucide-react';
 
@@ -23,6 +26,9 @@ const ICON_MAP = {
   Bot,
   Workflow,
   Globe,
+  Film,
+  MousePointerClick,
+  UserCheck,
   Sparkles,
 };
 

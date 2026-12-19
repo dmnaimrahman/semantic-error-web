@@ -44,8 +44,9 @@ export function Navbar({ config }: { config: SiteConfig }) {
             <span className="inline-flex items-center rounded-md bg-white px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] text-black transition-colors group-hover:bg-zinc-200">
               {config.header.ctaText}
             </span>
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/25 bg-white/[0.05] text-white transition-colors group-hover:border-indigo-400 group-hover:bg-indigo-500/20">
-              <ArrowUpRight className="h-3.5 w-3.5" />
+            <span className="mz-arrow-box inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/25 bg-white/[0.05] text-white transition-colors group-hover:border-indigo-400 group-hover:bg-indigo-500/20">
+              <ArrowUpRight className="mz-arrow-primary h-3.5 w-3.5" />
+              <ArrowUpRight className="mz-arrow-secondary h-3.5 w-3.5" />
             </span>
           </Link>
 

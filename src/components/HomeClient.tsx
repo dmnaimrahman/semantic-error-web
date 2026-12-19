@@ -13,6 +13,7 @@ import {
 import { SiteConfig } from '@/types/site';
 import { CtaButton } from './CtaButton';
 import { IntakeForm } from './IntakeForm';
+import { Reveal } from './Reveal';
 import { SpecialtyIcon } from './SpecialtyIcon';
 
 export function HomeClient({ config }: { config: SiteConfig }) {
@@ -281,21 +282,21 @@ export function HomeClient({ config }: { config: SiteConfig }) {
       {/* VALUE PILLARS */}
       {vis.pillars && (
         <section className="mx-auto max-w-6xl px-4 py-24">
-          <div className="text-center">
-            <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
-              {config.pillars.title}
-            </h2>
-            <p className="mx-auto mt-4 max-w-xl text-sm text-zinc-400 sm:text-base">
-              {config.pillars.subtitle}
-            </p>
-          </div>
+          <Reveal>
+            <div className="text-center">
+              <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-5xl">
+                {config.pillars.title}
+              </h2>
+              <p className="mx-auto mt-4 max-w-xl text-sm text-zinc-400 sm:text-base">
+                {config.pillars.subtitle}
+              </p>
+            </div>
+          </Reveal>
 
           <div className="mt-12 grid gap-5 md:grid-cols-3">
-            {config.pillars.items.map((pillar) => (
-              <div
-                key={pillar.id}
-                className="group relative overflow-hidden rounded-2xl border border-white/12 bg-[#07070a] p-6 transition hover:border-indigo-500/40"
-              >
+            {config.pillars.items.map((pillar, idx) => (
+              <Reveal key={pillar.id} delay={idx * 90}>
+                <div className="mz-card group relative h-full overflow-hidden rounded-2xl border border-white/12 bg-[#07070a] p-6">
                 <div className="relative mb-6 flex h-40 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-[#040407] p-4">
                   {pillar.imageUrl ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
@@ -329,6 +330,7 @@ export function HomeClient({ config }: { config: SiteConfig }) {
                   {pillar.description}
                 </p>
               </div>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -373,11 +375,9 @@ export function HomeClient({ config }: { config: SiteConfig }) {
             </div>
 
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {filteredSpecialties.map((sp) => (
-                <div
-                  key={sp.id}
-                  className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-black p-6 transition hover:border-indigo-500/45 hover:bg-zinc-950/80"
-                >
+              {filteredSpecialties.map((sp, idx) => (
+                <Reveal key={sp.id} delay={(idx % 3) * 75}>
+                <div className="mz-card group flex h-full flex-col justify-between rounded-2xl border border-white/10 bg-black p-6 hover:bg-zinc-950/80">
                   <div>
                     <div className="flex items-center justify-between">
                       <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-300">
@@ -421,6 +421,7 @@ export function HomeClient({ config }: { config: SiteConfig }) {
                     </ul>
                   )}
                 </div>
+                </Reveal>
               ))}
             </div>
 
@@ -465,11 +466,9 @@ export function HomeClient({ config }: { config: SiteConfig }) {
           </div>
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredPortfolio.map((item) => (
-              <div
-                key={item.id}
-                className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-white/12 bg-[#07070a] transition hover:border-white/30"
-              >
+            {filteredPortfolio.map((item, idx) => (
+              <Reveal key={item.id} delay={(idx % 3) * 80}>
+              <div className="mz-card group flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-white/12 bg-[#07070a]">
                 <div>
                   <div className="relative flex h-48 items-center justify-center overflow-hidden border-b border-white/10 bg-[#050508] p-4">
                     {item.imageUrl ? (
@@ -545,6 +544,7 @@ export function HomeClient({ config }: { config: SiteConfig }) {
                   )}
                 </div>
               </div>
+              </Reveal>
             ))}
           </div>
         </section>
@@ -567,11 +567,9 @@ export function HomeClient({ config }: { config: SiteConfig }) {
             </div>
 
             <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {config.resultsWall.items.map((card) => (
-                <div
-                  key={card.id}
-                  className="rounded-2xl border border-white/10 bg-black p-5 transition hover:border-white/25"
-                >
+              {config.resultsWall.items.map((card, idx) => (
+                <Reveal key={card.id} delay={(idx % 3) * 70}>
+                <div className="mz-card h-full rounded-2xl border border-white/10 bg-black p-5">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="text-sm font-semibold text-white">
@@ -590,6 +588,7 @@ export function HomeClient({ config }: { config: SiteConfig }) {
                     Verified · {card.platform}
                   </p>
                 </div>
+                </Reveal>
               ))}
             </div>
 
@@ -649,7 +648,7 @@ export function HomeClient({ config }: { config: SiteConfig }) {
 
             {/* Vertical glowing light beam divider */}
             <div className="hidden md:flex md:col-span-1 justify-center">
-              <div className="h-full w-px bg-gradient-to-b from-transparent via-indigo-500 to-transparent shadow-[0_0_24px_2px_rgba(99,102,241,0.75)]" />
+              <div className="mz-beam-pulse h-full w-px bg-gradient-to-b from-transparent via-indigo-500 to-transparent" />
             </div>
 
             <div className="flex flex-col justify-center md:col-span-5">
@@ -699,7 +698,7 @@ export function HomeClient({ config }: { config: SiteConfig }) {
               {config.pricing.tiers.map((tier) => (
                 <div
                   key={tier.id}
-                  className={`relative flex flex-col justify-between rounded-2xl border p-7 ${
+                  className={`mz-card relative flex flex-col justify-between rounded-2xl border p-7 ${
                     tier.highlighted
                       ? 'border-indigo-500/50 bg-gradient-to-b from-indigo-950/25 to-black shadow-[0_0_60px_-20px_rgba(79,70,229,0.4)]'
                       : 'border-white/12 bg-black'
@@ -787,11 +786,9 @@ export function HomeClient({ config }: { config: SiteConfig }) {
           </div>
 
           <div className="relative mt-14 space-y-6 border-l border-white/15 pl-6 md:pl-10">
-            {config.process.steps.map((step) => (
-              <div
-                key={step.id}
-                className="relative grid gap-6 rounded-2xl border border-white/10 bg-[#07070a] p-6 md:grid-cols-12 md:items-center"
-              >
+            {config.process.steps.map((step, idx) => (
+              <Reveal key={step.id} delay={idx * 80}>
+              <div className="mz-card relative grid gap-6 rounded-2xl border border-white/10 bg-[#07070a] p-6 md:grid-cols-12 md:items-center">
                 <span className="absolute -left-[31px] md:-left-[47px] top-8 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-indigo-400 bg-black">
                   <span className="h-1.5 w-1.5 rounded-full bg-indigo-400" />
                 </span>
@@ -842,6 +839,7 @@ export function HomeClient({ config }: { config: SiteConfig }) {
                   </div>
                 </div>
               </div>
+              </Reveal>
             ))}
           </div>
         </section>

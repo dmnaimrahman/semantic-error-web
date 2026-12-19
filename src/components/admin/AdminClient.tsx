@@ -58,7 +58,7 @@ const TABS: { id: AdminTab; label: string; icon: React.ComponentType<{ className
   { id: 'brand', label: 'Brand & SEO', icon: Palette },
   { id: 'navigation', label: 'Header & Footer', icon: Globe },
   { id: 'hero', label: 'Hero & Pillars', icon: Sparkles },
-  { id: 'specialties', label: 'Specialties (10)', icon: Layers },
+  { id: 'specialties', label: 'Specialties', icon: Layers },
   { id: 'portfolio', label: 'Work & Results', icon: LayoutGrid },
   { id: 'pricing', label: 'Pricing & Process', icon: Settings2 },
   { id: 'reviews', label: 'Reviews & FAQ', icon: MessageSquareQuote },
@@ -1760,6 +1760,95 @@ export function AdminClient({
                         privacyPolicy: {
                           ...config.pages.privacyPolicy,
                           body: v,
+                        },
+                      },
+                    })
+                  }
+                />
+              </div>
+
+              {/* Personal Branding Page */}
+              <div className="space-y-3 rounded-xl border border-white/10 bg-zinc-950 p-4">
+                <h3 className="text-sm font-bold text-indigo-300">
+                  /personal-branding Page
+                </h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <InputField
+                    label="Badge"
+                    value={config.pages.personalBranding.badge}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pages: {
+                          ...config.pages,
+                          personalBranding: {
+                            ...config.pages.personalBranding,
+                            badge: v,
+                          },
+                        },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="Retainer Price"
+                    value={config.pages.personalBranding.packagePrice}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pages: {
+                          ...config.pages,
+                          personalBranding: {
+                            ...config.pages.personalBranding,
+                            packagePrice: v,
+                          },
+                        },
+                      })
+                    }
+                  />
+                </div>
+                <InputField
+                  label="Headline"
+                  value={config.pages.personalBranding.title}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      pages: {
+                        ...config.pages,
+                        personalBranding: {
+                          ...config.pages.personalBranding,
+                          title: v,
+                        },
+                      },
+                    })
+                  }
+                />
+                <TextareaField
+                  label="Subtitle"
+                  value={config.pages.personalBranding.subtitle}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      pages: {
+                        ...config.pages,
+                        personalBranding: {
+                          ...config.pages.personalBranding,
+                          subtitle: v,
+                        },
+                      },
+                    })
+                  }
+                />
+                <ImageField
+                  label="Personal Branding Hero Image (Optional)"
+                  value={config.pages.personalBranding.heroImage}
+                  onChange={(url) =>
+                    setConfig({
+                      ...config,
+                      pages: {
+                        ...config.pages,
+                        personalBranding: {
+                          ...config.pages.personalBranding,
+                          heroImage: url,
                         },
                       },
                     })

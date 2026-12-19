@@ -95,9 +95,9 @@ export function Footer({ config }: { config: SiteConfig }) {
           </div>
         </div>
 
-        {/* Giant Display Headline (MZ Media signature: "Ready when you are.") */}
-        <div className="py-16 md:py-24">
-          <h2 className="font-display text-[clamp(2.75rem,10vw,8.25rem)] font-semibold leading-[0.92] tracking-tighter text-white">
+        {/* Giant Display Headline (1 single line on all viewports) */}
+        <div className="py-16 md:py-24 overflow-hidden">
+          <h2 className="font-display whitespace-nowrap text-[clamp(1.75rem,7.8vw,6.75rem)] font-semibold leading-[0.95] tracking-tighter text-white">
             {config.footer.bigHeadline}
           </h2>
         </div>

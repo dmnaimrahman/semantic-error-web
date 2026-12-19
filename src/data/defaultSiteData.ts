@@ -23,8 +23,8 @@ export const defaultSiteData: SiteConfig = {
       { id: 'nav-1', label: 'Specialties', href: '/services' },
       { id: 'nav-2', label: 'Work', href: '/#Work' },
       { id: 'nav-3', label: 'Case Studies', href: '/case-studies' },
-      { id: 'nav-4', label: 'Reviews', href: '/#Review' },
-      { id: 'nav-5', label: 'Pricing', href: '/#Pricing', hasDot: true },
+      { id: 'nav-4', label: 'Pricing', href: '/#Pricing', hasDot: true },
+      { id: 'nav-5', label: 'Personal Branding', href: '/personal-branding' },
       { id: 'nav-6', label: 'Blog', href: '/blog' },
       { id: 'nav-7', label: 'About', href: '/about' },
     ],
@@ -115,7 +115,7 @@ export const defaultSiteData: SiteConfig = {
     ],
   },
   specialties: {
-    title: 'Our 10 Core Specialties',
+    title: 'Our Core Specialties',
     subtitle:
       'Everything you need to attract, convert, and automate — engineered under one roof.',
     items: [
@@ -212,6 +212,35 @@ export const defaultSiteData: SiteConfig = {
           'Build modern, responsive, and high-performing websites tailored to your business goals.',
         deliverables: ['Next.js & React Architectures', 'CMS & Admin Dashboards', 'Sub-Second Edge Performance'],
         iconName: 'Globe',
+      },
+      {
+        id: 'sp-11',
+        title: 'Video Editing',
+        category: 'Marketing & Growth',
+        description:
+          'High-retention long-form YouTube edits, short-form Reels/TikToks, and SaaS product demos engineered to hook and convert.',
+        deliverables: ['Short-Form Reels, Shorts & TikToks', 'YouTube Long-Form & Motion Graphics', 'SaaS Product & Ad Creatives'],
+        iconName: 'Film',
+        featured: true,
+      },
+      {
+        id: 'sp-12',
+        title: 'PPC Advertising',
+        category: 'Marketing & Growth',
+        description:
+          'Precision-targeted Google Ads, Meta, and LinkedIn paid campaigns built to lower CAC and drive qualified UK & US pipeline.',
+        deliverables: ['Google Search & Performance Max', 'LinkedIn & Meta Paid Acquisition', 'ROAS Tracking & Creative Testing'],
+        iconName: 'MousePointerClick',
+        featured: true,
+      },
+      {
+        id: 'sp-13',
+        title: 'Personal Branding',
+        category: 'Marketing & Growth',
+        description:
+          'Turn founders and executives into category authorities through strategic LinkedIn, X, and video-first personal branding.',
+        deliverables: ['Founder Content & Ghostwriting', 'Executive Video Positioning', 'Inbound Authority & Deal Flow'],
+        iconName: 'UserCheck',
       },
     ],
   },
@@ -613,6 +642,71 @@ export const defaultSiteData: SiteConfig = {
       effectiveDate: 'December 19, 2026',
       title: 'Privacy Policy',
       body: `Semantic Error ("we", "our", or "us") respects your privacy and is committed to protecting the personal information you share with us.\n\n1. Information We Collect\nWhen you submit a project inquiry or contact form on our website, we collect your name, email address, company name, and project details solely to respond to your request and deliver our services.\n\n2. How We Use Information\nWe use your information to communicate with you, prepare project proposals, improve our website experience, and fulfill contractual obligations. We never sell or rent your personal data to third parties.\n\n3. Cookies & Analytics\nWe may use essential cookies for admin authentication and privacy-respecting analytics to understand site performance.\n\n4. Data Security & Retention\nWe implement industry-standard security measures to safeguard your data and retain inquiry records only as long as necessary.\n\n5. Contact Us\nIf you have any questions about this Privacy Policy, email us at hello@semanticerror.agency.`,
+    },
+    personalBranding: {
+      badge: 'Founder & Executive Authority',
+      title: 'Personal Branding & Video Production That Builds Authority',
+      subtitle:
+        'We help UK & US founders, executives, and B2B leaders turn their expertise into a high-trust personal brand — combining positioning, ghostwriting, and high-retention video editing.',
+      heroImage: '',
+      stats: [
+        { label: 'Organic Followers Grown', value: '250K+' },
+        { label: 'Monthly Content Output', value: '20+ Assets' },
+        { label: 'Avg. Inbound Lift', value: '3.5x' },
+        { label: 'Turnaround Time', value: '48 Hours' },
+      ],
+      deliverables: [
+        {
+          title: 'Founder Positioning & Content Strategy',
+          description:
+            'We extract your unique insights in one 45-minute monthly call and map out authority pillars for LinkedIn, X, and YouTube.',
+        },
+        {
+          title: 'High-Retention Video Editing',
+          description:
+            'Studio-grade editing for YouTube, LinkedIn native video, and vertical Shorts/Reels with custom motion graphics, sound design, and captions.',
+        },
+        {
+          title: 'Executive Ghostwriting & Distribution',
+          description:
+            'Daily founder-voice posts, carousels, and hooks written to attract qualified UK & US buyers, investors, and top talent.',
+        },
+      ],
+      processSteps: [
+        {
+          number: '01',
+          title: 'Voice & Positioning Audit',
+          description:
+            'We define your ICP, content angles, and visual identity so every post and video looks unmistakably yours.',
+        },
+        {
+          number: '02',
+          title: 'Monthly 45-Min Recording',
+          description:
+            'You show up for one guided interview a month — no scripting or staring at blank pages.',
+        },
+        {
+          number: '03',
+          title: 'Editing, Design & Writing',
+          description:
+            'Our editors and strategists turn raw footage into polished long-form videos, short-form clips, and LinkedIn/X threads.',
+        },
+        {
+          number: '04',
+          title: 'Publish, Track & Convert',
+          description:
+            'We schedule, optimize hooks, and connect your personal brand directly to high-converting landing pages and lead capture.',
+        },
+      ],
+      packageTitle: 'Executive Personal Brand Retainer',
+      packagePrice: '$2,950 / mo',
+      packageFeatures: [
+        '12–16 Edited Short-Form Videos (Reels, Shorts, LinkedIn)',
+        '2–4 Long-Form YouTube / Podcast Edits with Thumbnails',
+        '20 Ghostwritten LinkedIn & X Posts per Month',
+        '1 Monthly 45-Minute Content Extraction Call',
+        'Dedicated Slack Channel & 48-Hour Edit Turnaround',
+      ],
     },
   },
   customPages: [],
