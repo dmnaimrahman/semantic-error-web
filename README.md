@@ -1,6 +1,6 @@
 # Semantic Error — Agency Website & Full-Control Admin CMS
 
-A dark-mode, high-conversion agency website for **Semantic Error** inspired by `https://mzmedia.digital/`, built with **Next.js App Router, TypeScript, Tailwind CSS, Supabase, and Cloudinary**, ready to connect from **GitHub to Vercel**.
+A dark-mode, high-conversion agency website for **Semantic Error**, built with **Next.js App Router, TypeScript, Tailwind CSS, Supabase, and Cloudinary**, ready to connect from **GitHub to Vercel**.
 
 ## Stack
 
