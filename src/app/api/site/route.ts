@@ -5,6 +5,8 @@ import { isAdminAuthenticated } from '@/lib/auth';
 import { getSiteConfig, saveSiteConfig } from '@/lib/storage';
 import { SiteConfig } from '@/types/site';
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   const config = await getSiteConfig();
   return NextResponse.json(config);
