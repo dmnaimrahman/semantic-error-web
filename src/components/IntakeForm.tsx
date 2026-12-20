@@ -4,13 +4,6 @@ import { useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Loader2 } from 'lucide-react';
 import { Specialty } from '@/types/site';
 
-const FALLBACK_BUDGETS = [
-  '$2,500 – $5,000 (£2,000 – £4,000)',
-  '$5,000 – $10,000 (£4,000 – £8,000)',
-  '$10,000 – $25,000 (£8,000 – £20,000)',
-  '$25,000+ (£20,000+)',
-];
-
 interface IntakeFormProps {
   specialties: Specialty[];
   budgetOptions?: string[];
@@ -19,19 +12,12 @@ interface IntakeFormProps {
 
 export function IntakeForm({
   specialties,
-  budgetOptions,
   submitText = 'SEND PROJECT INQUIRY',
 }: IntakeFormProps) {
-  const budgets =
-    budgetOptions && budgetOptions.length > 0
-      ? budgetOptions
-      : FALLBACK_BUDGETS;
-
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [specialty, setSpecialty] = useState(specialties[0]?.title || '');
-  const [budget, setBudget] = useState(budgets[0] || '');
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -51,7 +37,6 @@ export function IntakeForm({
           email,
           company,
           specialty,
-          budget,
           message,
         }),
       });
@@ -79,7 +64,7 @@ export function IntakeForm({
           Inquiry Received — Thank You!
         </h3>
         <p className="mt-2 max-w-md text-sm text-zinc-400">
-          Your project details have been saved. Our UK & US team will review your goals and get back to you within 24 hours.
+          Your project details have been saved. Our UK &amp; US team will review your goals and reach out within 24 hours to schedule a quick discovery call.
         </p>
         <button
           type="button"
@@ -123,22 +108,22 @@ export function IntakeForm({
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400">
-            Company
+            Company / Brand Name
           </label>
           <input
             type="text"
             value={company}
             onChange={(e) => setCompany(e.target.value)}
-            placeholder="Acme Ltd / Inc."
+            placeholder="Acme Ltd / Inc. (or New Venture)"
             className="w-full rounded-lg border border-white/15 bg-black/70 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:border-indigo-500 focus:outline-none"
           />
         </div>
         <div>
           <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400">
-            Primary Specialty
+            Service Needed
           </label>
           <select
             value={specialty}
@@ -155,34 +140,18 @@ export function IntakeForm({
             </option>
           </select>
         </div>
-        <div>
-          <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400">
-            Estimated Budget
-          </label>
-          <select
-            value={budget}
-            onChange={(e) => setBudget(e.target.value)}
-            className="w-full rounded-lg border border-white/15 bg-zinc-950 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
-          >
-            {budgets.map((b, i) => (
-              <option key={i} value={b}>
-                {b}
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
 
       <div>
         <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400">
-          Project Goals & Challenges *
+          Project Goals &amp; Requirements *
         </label>
         <textarea
           required
           rows={4}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Tell us about your website, marketing goals, or workflows you want to automate..."
+          placeholder="Tell us what you want to build or grow — a new website, marketing campaign, AI automation, or custom software..."
           className="w-full rounded-lg border border-white/15 bg-black/70 px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:border-indigo-500 focus:outline-none"
         />
       </div>

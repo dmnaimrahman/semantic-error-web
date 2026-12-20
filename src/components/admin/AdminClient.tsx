@@ -175,7 +175,7 @@ export function AdminClient({
           email: lead.email,
           company: lead.company || '',
           country: 'UK / USA',
-          notes: `Converted from Lead (${lead.specialty || 'Inquiry'} · ${lead.budget || ''})`,
+          notes: `Converted from Lead (${lead.specialty || 'Inquiry'}${lead.budget ? ` · ${lead.budget}` : ''})`,
         }),
       });
       const data = (await res.json()) as {
@@ -823,7 +823,8 @@ export function AdminClient({
                                 {lead.name}
                               </p>
                               <p className="text-[11px] text-zinc-400">
-                                {lead.specialty || 'Inquiry'} · {lead.budget || 'N/A'}
+                                {lead.specialty || 'Inquiry'}
+                                {lead.company ? ` · ${lead.company}` : ''}
                               </p>
                             </div>
                             <span className="rounded-full border border-white/10 px-2 py-0.5 text-[10px] uppercase text-zinc-300">
@@ -2647,7 +2648,8 @@ export function AdminClient({
                           </p>
                           <p className="text-xs text-indigo-400">
                             {lead.company ? `${lead.company} · ` : ''}
-                            {lead.specialty} · {lead.budget}
+                            {lead.specialty || 'General Inquiry'}
+                            {lead.budget ? ` · ${lead.budget}` : ''}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">

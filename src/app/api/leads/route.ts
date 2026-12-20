@@ -24,7 +24,6 @@ function buildAdminEmailHtml(lead: LeadInquiry, brandName: string): string {
   const safeEmail = escapeHtml(lead.email);
   const safeCompany = escapeHtml(lead.company || 'Not specified');
   const safeSpecialty = escapeHtml(lead.specialty || 'General Inquiry');
-  const safeBudget = escapeHtml(lead.budget || 'Not specified');
   const safeMessage = escapeHtml(lead.message).replace(/\n/g, '<br />');
   const submittedAt = new Date(lead.createdAt).toUTCString();
 
@@ -60,12 +59,8 @@ function buildAdminEmailHtml(lead: LeadInquiry, brandName: string): string {
                   <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;color:#111827;">${safeCompany}</td>
                 </tr>
                 <tr>
-                  <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;color:#6b7280;">Specialty</td>
-                  <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;font-weight:600;color:#111827;">${safeSpecialty}</td>
-                </tr>
-                <tr>
-                  <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;color:#6b7280;">Est. Budget</td>
-                  <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;font-weight:700;color:#059669;">${safeBudget}</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;color:#6b7280;">Service Needed</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;font-weight:600;color:#4f46e5;">${safeSpecialty}</td>
                 </tr>
               </table>
 
@@ -105,8 +100,8 @@ function buildClientConfirmationHtml(
   brandLocation: string
 ): string {
   const safeName = escapeHtml(lead.name);
+  const safeCompany = escapeHtml(lead.company || '');
   const safeSpecialty = escapeHtml(lead.specialty || 'your project');
-  const safeBudget = escapeHtml(lead.budget || 'Custom Scope');
 
   return `
 <!DOCTYPE html>
@@ -132,24 +127,24 @@ function buildClientConfirmationHtml(
 
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:16px;font-size:13px;">
                 <tr>
-                  <td style="padding:6px 0;color:#6b7280;width:140px;">Primary Focus</td>
+                  <td style="padding:6px 0;color:#6b7280;width:140px;">Service Requested</td>
                   <td style="padding:6px 0;font-weight:600;color:#111827;">${safeSpecialty}</td>
                 </tr>
-                <tr>
-                  <td style="padding:6px 0;color:#6b7280;">Estimated Budget</td>
-                  <td style="padding:6px 0;font-weight:600;color:#111827;">${safeBudget}</td>
-                </tr>
+                ${safeCompany ? `<tr>
+                  <td style="padding:6px 0;color:#6b7280;">Company / Brand</td>
+                  <td style="padding:6px 0;font-weight:600;color:#111827;">${safeCompany}</td>
+                </tr>` : ''}
               </table>
 
               <h2 style="margin:26px 0 12px;font-size:15px;font-weight:700;color:#111827;">What Happens Next</h2>
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-size:13px;color:#4b5563;line-height:1.55;">
                 <tr>
                   <td style="padding:6px 0;vertical-align:top;width:28px;font-weight:700;color:#4f46e5;">01</td>
-                  <td style="padding:6px 0;"><strong>System &amp; Growth Audit:</strong> We review your current website, marketing funnel, or workflow requirements.</td>
+                  <td style="padding:6px 0;"><strong>Discovery &amp; Requirement Review:</strong> We carefully review your project goals, target audience, and the exact solution you need.</td>
                 </tr>
                 <tr>
                   <td style="padding:6px 0;vertical-align:top;font-weight:700;color:#4f46e5;">02</td>
-                  <td style="padding:6px 0;"><strong>20-Minute Strategy Call:</strong> We align on scope, timeline, and highest-ROI deliverables (UK &amp; US timezone friendly).</td>
+                  <td style="padding:6px 0;"><strong>20-Minute Strategy Call:</strong> We meet to understand your requirements in detail, align on timeline, and prepare a tailored budget &amp; scope (UK &amp; US timezone friendly).</td>
                 </tr>
                 <tr>
                   <td style="padding:6px 0;vertical-align:top;font-weight:700;color:#4f46e5;">03</td>

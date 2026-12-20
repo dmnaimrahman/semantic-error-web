@@ -448,9 +448,9 @@ export const defaultSiteData: SiteConfig = {
       {
         id: 'ps-1',
         number: '01',
-        title: 'Discovery & Audit',
-        description: 'Tell us your goals, bottlenecks, and target metrics. We audit your current site, marketing, and workflows within 48 hours.',
-        visualTag: 'SYSTEM AUDIT',
+        title: 'Discovery & Strategy',
+        description: 'Tell us your goals, vision, and bottlenecks. Whether you are launching from scratch or scaling an existing system, we map out the right plan within 48 hours.',
+        visualTag: 'DISCOVERY',
       },
       {
         id: 'ps-2',
