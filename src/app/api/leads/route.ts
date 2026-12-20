@@ -160,7 +160,7 @@ function buildClientConfirmationHtml(
           <tr>
             <td style="background-color:#f9fafb;padding:18px 32px;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280;">
               <strong style="color:#111827;">${escapeHtml(brandName)}</strong> · ${escapeHtml(brandLocation)}<br />
-              <a href="https://www.semanticerror.digital" style="color:#4f46e5;text-decoration:none;">www.semanticerror.digital</a> · <a href="mailto:hello@semanticerror.digital" style="color:#4f46e5;text-decoration:none;">hello@semanticerror.digital</a>
+              <a href="https://www.semanticerror.digital" style="color:#4f46e5;text-decoration:none;">www.semanticerror.digital</a>
             </td>
           </tr>
         </table>
