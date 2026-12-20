@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import { calculateInvoiceTotals, formatMoney } from '@/lib/invoiceUtils';
 import {
+  AdminTab,
   AdminUser,
   BlogPost,
   ClientRecord,
@@ -52,26 +53,10 @@ import { ClientsManager } from './ClientsManager';
 import { ImageField } from './ImageField';
 import { InvoicesManager } from './InvoicesManager';
 
-type AdminTab =
-  | 'dashboard'
-  | 'invoices'
-  | 'clients'
-  | 'leads'
-  | 'brand'
-  | 'navigation'
-  | 'hero'
-  | 'specialties'
-  | 'portfolio'
-  | 'pricing'
-  | 'reviews'
-  | 'pages'
-  | 'blog'
-  | 'visibility'
-  | 'users'
-  | 'backup';
+type AdminTabId = AdminTab;
 
 const WORKSPACE_TABS: {
-  id: AdminTab;
+  id: AdminTabId;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
@@ -83,7 +68,7 @@ const WORKSPACE_TABS: {
 ];
 
 const CMS_TABS: {
-  id: AdminTab;
+  id: AdminTabId;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
@@ -100,10 +85,17 @@ const CMS_TABS: {
   { id: 'backup', label: 'Import / Export', icon: Download },
 ];
 
+const ALL_PERMISSION_TABS: { id: AdminTab; label: string; group: 'Sales & CRM' | 'Site Settings & CMS' }[] = [
+  ...WORKSPACE_TABS.map((t) => ({ id: t.id, label: t.label, group: 'Sales & CRM' as const })),
+  ...CMS_TABS.map((t) => ({ id: t.id, label: t.label, group: 'Site Settings & CMS' as const })),
+];
+
 export function AdminClient({
   initialConfig,
   initialAuthenticated,
   initialAdminEmail,
+  initialUserRole = 'admin',
+  initialUserPermissions = [],
   initialAuthError = '',
   initialDeniedEmail = '',
   googleConfigured = false,
@@ -113,17 +105,27 @@ export function AdminClient({
   initialConfig: SiteConfig;
   initialAuthenticated: boolean;
   initialAdminEmail: string;
+  initialUserRole?: 'owner' | 'admin';
+  initialUserPermissions?: AdminTab[];
   initialAuthError?: string;
   initialDeniedEmail?: string;
   googleConfigured?: boolean;
   storageBackend: string;
   vercelWarning: boolean;
 }) {
+  const isOwner = initialUserRole === 'owner';
+  const canAccess = (tab: AdminTab) =>
+    isOwner || initialUserPermissions.includes(tab);
+  const visibleWorkspaceTabs = WORKSPACE_TABS.filter((t) => canAccess(t.id));
+  const visibleCmsTabs = CMS_TABS.filter((t) => canAccess(t.id));
+  const firstAllowedTab: AdminTab =
+    visibleWorkspaceTabs[0]?.id || visibleCmsTabs[0]?.id || 'dashboard';
+
   const [authed, setAuthed] = useState(initialAuthenticated);
   const [adminEmail, setAdminEmail] = useState(initialAdminEmail);
 
   const [config, setConfig] = useState<SiteConfig>(initialConfig);
-  const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
+  const [activeTab, setActiveTab] = useState<AdminTab>(firstAllowedTab);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     null
@@ -133,6 +135,12 @@ export function AdminClient({
   const [clients, setClients] = useState<ClientRecord[]>([]);
   const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
   const [newAdminGmail, setNewAdminGmail] = useState('');
+  const [newAdminPerms, setNewAdminPerms] = useState<AdminTab[]>([
+    'dashboard',
+    'leads',
+  ]);
+  const [editingUserEmail, setEditingUserEmail] = useState<string | null>(null);
+  const [editingUserPerms, setEditingUserPerms] = useState<AdminTab[]>([]);
   const [addingUser, setAddingUser] = useState(false);
   const [draftInvoiceClient, setDraftInvoiceClient] =
     useState<ClientRecord | null>(null);
@@ -222,7 +230,10 @@ export function AdminClient({
       const res = await fetch('/api/admin-users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: newAdminGmail }),
+        body: JSON.stringify({
+          email: newAdminGmail,
+          permissions: newAdminPerms,
+        }),
       });
       const data = (await res.json()) as { users?: AdminUser[]; error?: string };
       if (!res.ok || !data.users) {
@@ -230,12 +241,36 @@ export function AdminClient({
       }
       setAdminUsers(data.users);
       setNewAdminGmail('');
-      notify('ok', 'Authorized Gmail added!');
+      setNewAdminPerms(['dashboard', 'leads']);
+      notify('ok', 'Authorized Google user & permissions saved!');
     } catch (err) {
       notify('err', err instanceof Error ? err.message : 'Failed to add user');
     } finally {
       setAddingUser(false);
     }
+  }
+
+  async function handleSaveUserPermissions(email: string) {
+    try {
+      const res = await fetch('/api/admin-users', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, permissions: editingUserPerms }),
+      });
+      const data = (await res.json()) as { users?: AdminUser[]; error?: string };
+      if (!res.ok || !data.users) {
+        throw new Error(data.error || 'Failed to update permissions');
+      }
+      setAdminUsers(data.users);
+      setEditingUserEmail(null);
+      notify('ok', `Updated page permissions for ${email}`);
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Update failed');
+    }
+  }
+
+  function togglePerm(list: AdminTab[], tab: AdminTab): AdminTab[] {
+    return list.includes(tab) ? list.filter((t) => t !== tab) : [...list, tab];
   }
 
   async function handleRemoveAdminUser(email: string) {
@@ -523,67 +558,71 @@ export function AdminClient({
         {/* Sidebar Tabs */}
         <aside className="lg:col-span-3">
           <div className="sticky top-20 space-y-4 rounded-2xl border border-white/10 bg-black p-3">
-            <div>
-              <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
-                Sales &amp; CRM
-              </p>
-              <div className="flex flex-row gap-1 overflow-x-auto lg:flex-col">
-                {WORKSPACE_TABS.map((t) => {
-                  const Icon = t.icon;
-                  const active = activeTab === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setActiveTab(t.id)}
-                      className={`flex shrink-0 items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-medium transition ${
-                        active
-                          ? 'bg-indigo-600 text-white'
-                          : 'text-zinc-300 hover:bg-white/[0.04] hover:text-white'
-                      }`}
-                    >
-                      <span className="flex items-center gap-2.5">
+            {visibleWorkspaceTabs.length > 0 && (
+              <div>
+                <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+                  Sales &amp; CRM
+                </p>
+                <div className="flex flex-row gap-1 overflow-x-auto lg:flex-col">
+                  {visibleWorkspaceTabs.map((t) => {
+                    const Icon = t.icon;
+                    const active = activeTab === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setActiveTab(t.id)}
+                        className={`flex shrink-0 items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-medium transition ${
+                          active
+                            ? 'bg-indigo-600 text-white'
+                            : 'text-zinc-300 hover:bg-white/[0.04] hover:text-white'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2.5">
+                          <Icon className="h-4 w-4 shrink-0" />
+                          <span>{t.label}</span>
+                        </span>
+                        {t.id === 'leads' &&
+                          leads.filter((l) => l.status === 'new').length > 0 && (
+                            <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                              {leads.filter((l) => l.status === 'new').length}
+                            </span>
+                          )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {visibleCmsTabs.length > 0 && (
+              <div className={visibleWorkspaceTabs.length > 0 ? 'border-t border-white/10 pt-3' : ''}>
+                <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+                  Site Settings &amp; CMS
+                </p>
+                <div className="flex flex-row gap-1 overflow-x-auto lg:flex-col">
+                  {visibleCmsTabs.map((t) => {
+                    const Icon = t.icon;
+                    const active = activeTab === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setActiveTab(t.id)}
+                        className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2 text-left text-xs font-medium transition ${
+                          active
+                            ? 'bg-indigo-600 text-white'
+                            : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white'
+                        }`}
+                      >
                         <Icon className="h-4 w-4 shrink-0" />
                         <span>{t.label}</span>
-                      </span>
-                      {t.id === 'leads' &&
-                        leads.filter((l) => l.status === 'new').length > 0 && (
-                          <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                            {leads.filter((l) => l.status === 'new').length}
-                          </span>
-                        )}
-                    </button>
-                  );
-                })}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
-
-            <div className="border-t border-white/10 pt-3">
-              <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
-                Site Settings &amp; CMS
-              </p>
-              <div className="flex flex-row gap-1 overflow-x-auto lg:flex-col">
-                {CMS_TABS.map((t) => {
-                  const Icon = t.icon;
-                  const active = activeTab === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setActiveTab(t.id)}
-                      className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2 text-left text-xs font-medium transition ${
-                        active
-                          ? 'bg-indigo-600 text-white'
-                          : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white'
-                      }`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span>{t.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            )}
           </div>
         </aside>
 
@@ -937,72 +976,187 @@ export function AdminClient({
             <div className="space-y-6 rounded-2xl border border-white/10 bg-black p-6">
               <div>
                 <h2 className="text-lg font-bold text-white">
-                  Authorized Admin Users ({adminUsers.length})
+                  Authorized Team Users &amp; Page Permissions ({adminUsers.length})
                 </h2>
                 <p className="text-xs text-zinc-400">
-                  Only Gmail addresses listed here can sign in to the Admin Panel (no password required).
+                  Add team Google accounts and choose exactly which dashboard pages each user can access.
                 </p>
               </div>
 
               <form
                 onSubmit={handleAddAdminUser}
-                className="flex flex-wrap items-center gap-3 rounded-xl border border-indigo-500/25 bg-zinc-950 p-4"
+                className="space-y-4 rounded-xl border border-indigo-500/25 bg-zinc-950 p-4"
               >
-                <input
-                  type="email"
-                  required
-                  value={newAdminGmail}
-                  onChange={(e) => setNewAdminGmail(e.target.value)}
-                  placeholder="teammate@gmail.com"
-                  className="min-w-[240px] flex-1 rounded-lg border border-white/15 bg-black px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  disabled={addingUser}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-indigo-500 disabled:opacity-60"
-                >
-                  <UserPlus className="h-3.5 w-3.5" />
-                  {addingUser ? 'Adding...' : 'Add Gmail User'}
-                </button>
-              </form>
-
-              <div className="space-y-2.5">
-                {adminUsers.map((u) => (
-                  <div
-                    key={u.email}
-                    className="flex items-center justify-between rounded-xl border border-white/10 bg-zinc-950 px-4 py-3"
+                <div className="flex flex-wrap items-center gap-3">
+                  <input
+                    type="email"
+                    required
+                    value={newAdminGmail}
+                    onChange={(e) => setNewAdminGmail(e.target.value)}
+                    placeholder="teammate@gmail.com"
+                    className="min-w-[240px] flex-1 rounded-lg border border-white/15 bg-black px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={addingUser}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-indigo-500 disabled:opacity-60"
                   >
-                    <div>
-                      <p className="text-sm font-semibold text-white">
-                        {u.email}
-                      </p>
-                      <p className="text-[11px] text-zinc-500">
-                        Added {new Date(u.addedAt).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                          u.role === 'owner'
-                            ? 'border border-indigo-500/30 bg-indigo-500/15 text-indigo-300'
-                            : 'border border-white/15 bg-white/5 text-zinc-300'
-                        }`}
+                    <UserPlus className="h-3.5 w-3.5" />
+                    {addingUser ? 'Adding...' : 'Add Team User'}
+                  </button>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                      Select Allowed Pages ({newAdminPerms.length} selected)
+                    </span>
+                    <div className="flex flex-wrap gap-1.5 text-[10px]">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setNewAdminPerms(ALL_PERMISSION_TABS.map((t) => t.id))
+                        }
+                        className="rounded border border-white/15 px-2 py-0.5 text-zinc-300 hover:bg-white/10"
                       >
-                        {u.role}
-                      </span>
-                      {u.role !== 'owner' && (
-                        <button
-                          type="button"
-                          onClick={() => handleRemoveAdminUser(u.email)}
-                          className="rounded p-1.5 text-red-400 hover:bg-red-500/10"
-                          title="Revoke access"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      )}
+                        Full Access
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setNewAdminPerms(['dashboard', 'invoices', 'clients', 'leads'])
+                        }
+                        className="rounded border border-white/15 px-2 py-0.5 text-zinc-300 hover:bg-white/10"
+                      >
+                        Sales &amp; CRM Only
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setNewAdminPerms(CMS_TABS.map((t) => t.id))
+                        }
+                        className="rounded border border-white/15 px-2 py-0.5 text-zinc-300 hover:bg-white/10"
+                      >
+                        Site Settings Only
+                      </button>
                     </div>
                   </div>
-                ))}
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {ALL_PERMISSION_TABS.map((tab) => (
+                      <label
+                        key={tab.id}
+                        className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-black px-2.5 py-1.5 text-xs text-zinc-300 hover:border-white/25"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={newAdminPerms.includes(tab.id)}
+                          onChange={() =>
+                            setNewAdminPerms((prev) => togglePerm(prev, tab.id))
+                          }
+                          className="accent-indigo-600"
+                        />
+                        <span className="truncate">{tab.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </form>
+
+              <div className="space-y-3">
+                {adminUsers.map((u) => {
+                  const isEditingThis = editingUserEmail === u.email;
+                  const perms = u.permissions || [];
+                  return (
+                    <div
+                      key={u.email}
+                      className="rounded-xl border border-white/10 bg-zinc-950 p-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="text-sm font-semibold text-white">
+                            {u.email}
+                          </p>
+                          <p className="text-[11px] text-zinc-500">
+                            {u.role === 'owner'
+                              ? 'Full Owner Access (all pages)'
+                              : perms.length === 0
+                                ? 'No pages assigned'
+                                : `Allowed: ${perms.join(', ')}`}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                              u.role === 'owner'
+                                ? 'border border-indigo-500/30 bg-indigo-500/15 text-indigo-300'
+                                : 'border border-white/15 bg-white/5 text-zinc-300'
+                            }`}
+                          >
+                            {u.role}
+                          </span>
+                          {u.role !== 'owner' && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  if (isEditingThis) {
+                                    setEditingUserEmail(null);
+                                  } else {
+                                    setEditingUserEmail(u.email);
+                                    setEditingUserPerms(perms);
+                                  }
+                                }}
+                                className="rounded-lg border border-white/15 px-2.5 py-1 text-xs text-zinc-200 hover:bg-white/10"
+                              >
+                                {isEditingThis ? 'Cancel' : 'Edit Pages'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveAdminUser(u.email)}
+                                className="rounded p-1.5 text-red-400 hover:bg-red-500/10"
+                                title="Revoke access"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      </div>
+
+                      {isEditingThis && (
+                        <div className="mt-4 space-y-3 border-t border-white/10 pt-3">
+                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                            {ALL_PERMISSION_TABS.map((tab) => (
+                              <label
+                                key={tab.id}
+                                className="flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-black px-2.5 py-1.5 text-xs text-zinc-300"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={editingUserPerms.includes(tab.id)}
+                                  onChange={() =>
+                                    setEditingUserPerms((prev) =>
+                                      togglePerm(prev, tab.id)
+                                    )
+                                  }
+                                  className="accent-indigo-600"
+                                />
+                                <span className="truncate">{tab.label}</span>
+                              </label>
+                            ))}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleSaveUserPermissions(u.email)}
+                            className="rounded-lg bg-white px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-black hover:bg-zinc-200"
+                          >
+                            Save Permissions
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}

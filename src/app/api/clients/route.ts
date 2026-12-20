@@ -1,24 +1,34 @@
 import { NextResponse } from 'next/server';
-import { isAdminAuthenticated } from '@/lib/auth';
+import {
+  getAuthenticatedAdminUser,
+  userHasAnyPermission,
+} from '@/lib/auth';
 import { getClients, saveClients } from '@/lib/storage';
-import { ClientRecord } from '@/types/site';
+import { AdminTab, ClientRecord } from '@/types/site';
+
+async function requireClientAccess(tabs: AdminTab[]) {
+  const user = await getAuthenticatedAdminUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!userHasAnyPermission(user, tabs)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+  return null;
+}
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const denied = await requireClientAccess(['clients', 'invoices', 'leads', 'dashboard']);
+  if (denied) return denied;
   const clients = await getClients();
   return NextResponse.json({ clients });
 }
 
 export async function POST(req: Request) {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const denied = await requireClientAccess(['clients', 'invoices', 'leads', 'dashboard']);
+  if (denied) return denied;
 
   try {
     const body = (await req.json()) as Partial<ClientRecord>;
@@ -51,10 +61,8 @@ export async function POST(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const denied = await requireClientAccess(['clients', 'invoices', 'leads', 'dashboard']);
+  if (denied) return denied;
 
   try {
     const body = (await req.json()) as ClientRecord;
@@ -73,10 +81,8 @@ export async function PUT(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const denied = await requireClientAccess(['clients', 'invoices', 'leads', 'dashboard']);
+  if (denied) return denied;
 
   try {
     const { searchParams } = new URL(req.url);

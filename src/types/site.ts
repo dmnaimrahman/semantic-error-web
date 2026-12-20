@@ -192,9 +192,28 @@ export interface ClientRecord {
   createdAt: string;
 }
 
+export type AdminTab =
+  | 'dashboard'
+  | 'invoices'
+  | 'clients'
+  | 'leads'
+  | 'users'
+  | 'brand'
+  | 'navigation'
+  | 'hero'
+  | 'specialties'
+  | 'portfolio'
+  | 'pricing'
+  | 'reviews'
+  | 'pages'
+  | 'blog'
+  | 'visibility'
+  | 'backup';
+
 export interface AdminUser {
   email: string;
   role: 'owner' | 'admin';
+  permissions?: AdminTab[];
   addedAt: string;
 }
 

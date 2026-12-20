@@ -1,11 +1,28 @@
 import { revalidatePath } from 'next/cache';
 import { NextResponse } from 'next/server';
 import { defaultSiteData } from '@/data/defaultSiteData';
-import { isAdminAuthenticated } from '@/lib/auth';
+import {
+  getAuthenticatedAdminUser,
+  userHasAnyPermission,
+} from '@/lib/auth';
 import { getSiteConfig, saveSiteConfig } from '@/lib/storage';
-import { SiteConfig } from '@/types/site';
+import { AdminTab, SiteConfig } from '@/types/site';
 
 export const dynamic = 'force-dynamic';
+
+const CMS_EDIT_TABS: AdminTab[] = [
+  'brand',
+  'navigation',
+  'hero',
+  'specialties',
+  'portfolio',
+  'pricing',
+  'reviews',
+  'pages',
+  'blog',
+  'visibility',
+  'backup',
+];
 
 export async function GET() {
   const config = await getSiteConfig();
@@ -13,9 +30,12 @@ export async function GET() {
 }
 
 export async function PUT(req: Request) {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
+  const user = await getAuthenticatedAdminUser();
+  if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!userHasAnyPermission(user, CMS_EDIT_TABS)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   try {
@@ -30,9 +50,12 @@ export async function PUT(req: Request) {
 }
 
 export async function DELETE() {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
+  const user = await getAuthenticatedAdminUser();
+  if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!userHasAnyPermission(user, CMS_EDIT_TABS)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   try {

@@ -1,5 +1,5 @@
 import { AdminClient } from '@/components/admin/AdminClient';
-import { getAuthenticatedAdminEmail } from '@/lib/auth';
+import { getAuthenticatedAdminUser } from '@/lib/auth';
 import {
   getSiteConfig,
   getStorageBackend,
@@ -13,17 +13,19 @@ export default async function AdminPage({
 }: {
   searchParams: Promise<{ error?: string; email?: string }>;
 }) {
-  const [config, adminEmail, query] = await Promise.all([
+  const [config, adminUser, query] = await Promise.all([
     getSiteConfig(),
-    getAuthenticatedAdminEmail(),
+    getAuthenticatedAdminUser(),
     searchParams,
   ]);
 
   return (
     <AdminClient
       initialConfig={config}
-      initialAuthenticated={Boolean(adminEmail)}
-      initialAdminEmail={adminEmail || ''}
+      initialAuthenticated={Boolean(adminUser)}
+      initialAdminEmail={adminUser?.email || ''}
+      initialUserRole={adminUser?.role || 'admin'}
+      initialUserPermissions={adminUser?.permissions || []}
       initialAuthError={query.error || ''}
       initialDeniedEmail={query.email || ''}
       googleConfigured={Boolean(

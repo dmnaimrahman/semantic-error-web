@@ -472,10 +472,23 @@ export async function saveAdminUsers(users: AdminUser[]): Promise<void> {
   await saveCollection<AdminUser>('admin_users', 'admin-users.json', normalized);
 }
 
-export async function isEmailAuthorizedAdmin(email: string): Promise<boolean> {
+export async function getAdminUserByEmail(
+  email: string
+): Promise<AdminUser | null> {
   const clean = email.trim().toLowerCase();
-  if (!clean) return false;
-  if (clean === PRIMARY_OWNER_EMAIL) return true;
+  if (!clean) return null;
+  if (clean === PRIMARY_OWNER_EMAIL) {
+    return {
+      email: PRIMARY_OWNER_EMAIL,
+      role: 'owner',
+      addedAt: '2026-01-01T00:00:00.000Z',
+    };
+  }
   const users = await getAdminUsers();
-  return users.some((u) => u.email.toLowerCase() === clean);
+  return users.find((u) => u.email.toLowerCase() === clean) || null;
+}
+
+export async function isEmailAuthorizedAdmin(email: string): Promise<boolean> {
+  const user = await getAdminUserByEmail(email);
+  return Boolean(user);
 }

@@ -1,6 +1,10 @@
 import crypto from 'node:crypto';
 import { cookies } from 'next/headers';
-import { isEmailAuthorizedAdmin } from '@/lib/storage';
+import {
+  getAdminUserByEmail,
+  isEmailAuthorizedAdmin,
+} from '@/lib/storage';
+import { AdminTab, AdminUser } from '@/types/site';
 
 export const ADMIN_COOKIE_NAME = 'se_admin_session';
 
@@ -59,17 +63,31 @@ export function verifySessionToken(
   }
 }
 
-export async function getAuthenticatedAdminEmail(): Promise<string | null> {
+export async function getAuthenticatedAdminUser(): Promise<AdminUser | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(ADMIN_COOKIE_NAME)?.value;
   const parsed = verifySessionToken(token);
   if (!parsed.valid || !parsed.email) return null;
 
-  const stillAuthorized = await isEmailAuthorizedAdmin(parsed.email);
-  return stillAuthorized ? parsed.email : null;
+  return getAdminUserByEmail(parsed.email);
+}
+
+export async function getAuthenticatedAdminEmail(): Promise<string | null> {
+  const user = await getAuthenticatedAdminUser();
+  return user ? user.email : null;
 }
 
 export async function isAdminAuthenticated(): Promise<boolean> {
   const email = await getAuthenticatedAdminEmail();
   return Boolean(email);
+}
+
+export function userHasAnyPermission(
+  user: AdminUser | null,
+  requiredTabs: AdminTab[]
+): boolean {
+  if (!user) return false;
+  if (user.role === 'owner') return true;
+  const perms = user.permissions || [];
+  return requiredTabs.some((t) => perms.includes(t));
 }

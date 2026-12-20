@@ -1,7 +1,21 @@
 import { NextResponse } from 'next/server';
-import { isAdminAuthenticated } from '@/lib/auth';
+import {
+  getAuthenticatedAdminUser,
+  userHasAnyPermission,
+} from '@/lib/auth';
 import { getInvoiceByCode, getInvoices, saveInvoices } from '@/lib/storage';
-import { Invoice } from '@/types/site';
+import { AdminTab, Invoice } from '@/types/site';
+
+async function requireInvoiceAccess(tabs: AdminTab[]) {
+  const user = await getAuthenticatedAdminUser();
+  if (!user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!userHasAnyPermission(user, tabs)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+  return null;
+}
 
 export const dynamic = 'force-dynamic';
 
@@ -26,20 +40,16 @@ export async function GET(req: Request) {
     return NextResponse.json({ invoice });
   }
 
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const denied = await requireInvoiceAccess(['invoices', 'dashboard']);
+  if (denied) return denied;
 
   const invoices = await getInvoices();
   return NextResponse.json({ invoices });
 }
 
 export async function POST(req: Request) {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const denied = await requireInvoiceAccess(['invoices', 'dashboard']);
+  if (denied) return denied;
 
   try {
     const body = (await req.json()) as Partial<Invoice>;
@@ -87,10 +97,8 @@ export async function POST(req: Request) {
 }
 
 export async function PUT(req: Request) {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const denied = await requireInvoiceAccess(['invoices', 'dashboard']);
+  if (denied) return denied;
 
   try {
     const body = (await req.json()) as Invoice;
@@ -109,10 +117,8 @@ export async function PUT(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-  }
+  const denied = await requireInvoiceAccess(['invoices', 'dashboard']);
+  if (denied) return denied;
 
   try {
     const { searchParams } = new URL(req.url);

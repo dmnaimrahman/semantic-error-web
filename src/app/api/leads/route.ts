@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { isAdminAuthenticated } from '@/lib/auth';
+import {
+  getAuthenticatedAdminUser,
+  userHasAnyPermission,
+} from '@/lib/auth';
 import {
   createLead,
   deleteLead,
@@ -210,9 +213,12 @@ async function sendLeadEmails(lead: LeadInquiry) {
 }
 
 export async function GET() {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
+  const user = await getAuthenticatedAdminUser();
+  if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!userHasAnyPermission(user, ['leads', 'dashboard'])) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
   const leads = await getLeads();
   return NextResponse.json({ leads });
@@ -255,9 +261,12 @@ export async function POST(req: Request) {
 }
 
 export async function PATCH(req: Request) {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
+  const user = await getAuthenticatedAdminUser();
+  if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!userHasAnyPermission(user, ['leads', 'dashboard'])) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   try {
@@ -278,9 +287,12 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
-  const authed = await isAdminAuthenticated();
-  if (!authed) {
+  const user = await getAuthenticatedAdminUser();
+  if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+  if (!userHasAnyPermission(user, ['leads', 'dashboard'])) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
   try {
