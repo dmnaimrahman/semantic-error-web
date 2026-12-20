@@ -24,11 +24,14 @@ const syne = Syne({
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getSiteConfig();
   return {
+    metadataBase: new URL('https://www.semanticerror.digital'),
     title: config.seo.title,
     description: config.seo.description,
     openGraph: {
       title: config.seo.title,
       description: config.seo.description,
+      url: 'https://www.semanticerror.digital',
+      siteName: config.brand.name,
       images: config.seo.ogImage ? [config.seo.ogImage] : [],
     },
   };

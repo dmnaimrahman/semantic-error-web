@@ -126,6 +126,8 @@ export function AdminClient({
   const [draftInvoiceClient, setDraftInvoiceClient] =
     useState<ClientRecord | null>(null);
   const [loadingLeads, setLoadingLeads] = useState(false);
+  const [leadSearch, setLeadSearch] = useState('');
+  const [leadStatusFilter, setLeadStatusFilter] = useState<string>('all');
 
   function notify(type: 'ok' | 'err', text: string) {
     setToast({ type, text });
@@ -523,16 +525,68 @@ export function AdminClient({
         <div className="lg:col-span-9 space-y-6">
           {/* 0. DASHBOARD OVERVIEW */}
           {activeTab === 'dashboard' && (() => {
-            const paidTotal = invoices
-              .filter((i) => i.status === 'paid')
-              .reduce((s, i) => s + calculateInvoiceTotals(i).total, 0);
-            const pendingTotal = invoices
-              .filter((i) => i.status === 'sent' || i.status === 'overdue')
-              .reduce((s, i) => s + calculateInvoiceTotals(i).total, 0);
+            const paidInvoices = invoices.filter((i) => i.status === 'paid');
+            const sentInvoices = invoices.filter((i) => i.status === 'sent');
+            const overdueInvoices = invoices.filter((i) => i.status === 'overdue');
+            const draftInvoices = invoices.filter((i) => i.status === 'draft');
+
+            const paidTotal = paidInvoices.reduce(
+              (s, i) => s + calculateInvoiceTotals(i).total,
+              0
+            );
+            const pendingTotal = [...sentInvoices, ...overdueInvoices].reduce(
+              (s, i) => s + calculateInvoiceTotals(i).total,
+              0
+            );
+            const totalBilled = paidTotal + pendingTotal;
+            const collectionRate =
+              totalBilled > 0 ? Math.round((paidTotal / totalBilled) * 100) : 0;
+
             const newLeadsCount = leads.filter((l) => l.status === 'new').length;
+            const contactedLeadsCount = leads.filter(
+              (l) => l.status === 'contacted'
+            ).length;
+            const archivedLeadsCount = leads.filter(
+              (l) => l.status === 'archived'
+            ).length;
 
             return (
               <div className="space-y-6">
+                {/* Executive Welcome Banner */}
+                <div className="flex flex-col justify-between gap-4 rounded-2xl border border-indigo-500/25 bg-gradient-to-r from-indigo-950/40 via-[#08080c] to-black p-6 sm:flex-row sm:items-center">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-[11px] font-semibold uppercase tracking-widest text-emerald-300">
+                        Live · semanticerror.digital
+                      </span>
+                    </div>
+                    <h2 className="mt-2 font-display text-2xl font-bold text-white">
+                      Agency Executive Dashboard
+                    </h2>
+                    <p className="mt-1 text-xs text-zinc-400">
+                      Track revenue, manage UK/US clients, issue PDF invoices, and customize every page.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('invoices')}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-indigo-500"
+                    >
+                      <Plus className="h-4 w-4" /> New Invoice
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('clients')}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white hover:bg-white/10"
+                    >
+                      <UserPlus className="h-4 w-4" /> Add Client
+                    </button>
+                  </div>
+                </div>
+
+                {/* KPI Cards */}
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="rounded-2xl border border-emerald-500/25 bg-gradient-to-br from-emerald-950/30 to-black p-5">
                     <div className="flex items-center justify-between text-xs text-emerald-300">
@@ -542,8 +596,8 @@ export function AdminClient({
                     <p className="mt-2 font-display text-3xl font-bold text-white">
                       ${paidTotal.toLocaleString('en-US', { maximumFractionDigits: 0 })}
                     </p>
-                    <p className="mt-1 text-[11px] text-zinc-500">
-                      {invoices.filter((i) => i.status === 'paid').length} paid invoice(s)
+                    <p className="mt-1 text-[11px] text-zinc-400">
+                      {paidInvoices.length} paid · {collectionRate}% collection rate
                     </p>
                   </div>
 
@@ -555,8 +609,8 @@ export function AdminClient({
                     <p className="mt-2 font-display text-3xl font-bold text-white">
                       ${pendingTotal.toLocaleString('en-US', { maximumFractionDigits: 0 })}
                     </p>
-                    <p className="mt-1 text-[11px] text-zinc-500">
-                      {invoices.filter((i) => i.status === 'sent' || i.status === 'overdue').length} awaiting payment
+                    <p className="mt-1 text-[11px] text-zinc-400">
+                      {sentInvoices.length} sent · {overdueInvoices.length} overdue
                     </p>
                   </div>
 
@@ -569,7 +623,7 @@ export function AdminClient({
                       {clients.length}
                     </p>
                     <p className="mt-1 text-[11px] text-zinc-500">
-                      Active client profiles
+                      Active UK/US &amp; global accounts
                     </p>
                   </div>
 
@@ -582,41 +636,119 @@ export function AdminClient({
                       {leads.length}
                     </p>
                     <p className="mt-1 text-[11px] text-emerald-400">
-                      {newLeadsCount} new unread
+                      {newLeadsCount} new · {contactedLeadsCount} contacted
                     </p>
                   </div>
                 </div>
 
-                {/* Quick Actions */}
-                <div className="flex flex-wrap gap-3 rounded-2xl border border-white/10 bg-black p-5">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('invoices')}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-indigo-500"
-                  >
-                    <Plus className="h-4 w-4" /> New Invoice
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('clients')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white hover:bg-white/10"
-                  >
-                    <UserPlus className="h-4 w-4" /> Add Client
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('brand')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white hover:bg-white/10"
-                  >
-                    <Settings2 className="h-4 w-4" /> Site Settings
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('pages')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2 text-xs font-medium text-white hover:bg-white/10"
-                  >
-                    <FileText className="h-4 w-4" /> Manage Pages
-                  </button>
+                {/* Pipeline Breakdown Row */}
+                <div className="grid gap-6 lg:grid-cols-2">
+                  <div className="rounded-2xl border border-white/10 bg-black p-5 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-white">
+                        Invoice Pipeline Breakdown
+                      </h3>
+                      <span className="text-xs text-zinc-500">
+                        {invoices.length} total
+                      </span>
+                    </div>
+                    <div className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-900 flex">
+                      {invoices.length > 0 && (
+                        <>
+                          <div
+                            style={{
+                              width: `${(paidInvoices.length / invoices.length) * 100}%`,
+                            }}
+                            className="bg-emerald-500"
+                          />
+                          <div
+                            style={{
+                              width: `${(sentInvoices.length / invoices.length) * 100}%`,
+                            }}
+                            className="bg-blue-500"
+                          />
+                          <div
+                            style={{
+                              width: `${(overdueInvoices.length / invoices.length) * 100}%`,
+                            }}
+                            className="bg-red-500"
+                          />
+                          <div
+                            style={{
+                              width: `${(draftInvoices.length / invoices.length) * 100}%`,
+                            }}
+                            className="bg-zinc-600"
+                          />
+                        </>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-4 gap-2 text-center text-[11px]">
+                      <div className="rounded-lg border border-white/10 bg-zinc-950 p-2">
+                        <p className="font-bold text-emerald-400">{paidInvoices.length}</p>
+                        <p className="text-zinc-500">Paid</p>
+                      </div>
+                      <div className="rounded-lg border border-white/10 bg-zinc-950 p-2">
+                        <p className="font-bold text-blue-400">{sentInvoices.length}</p>
+                        <p className="text-zinc-500">Sent</p>
+                      </div>
+                      <div className="rounded-lg border border-white/10 bg-zinc-950 p-2">
+                        <p className="font-bold text-red-400">{overdueInvoices.length}</p>
+                        <p className="text-zinc-500">Overdue</p>
+                      </div>
+                      <div className="rounded-lg border border-white/10 bg-zinc-950 p-2">
+                        <p className="font-bold text-zinc-300">{draftInvoices.length}</p>
+                        <p className="text-zinc-500">Draft</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-white/10 bg-black p-5 space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-sm font-bold text-white">
+                        Lead Funnel &amp; Quick CMS
+                      </h3>
+                      <span className="text-xs text-zinc-500">
+                        {config.specialties.items.length} services active
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 text-center text-[11px]">
+                      <div className="rounded-lg border border-white/10 bg-zinc-950 p-2.5">
+                        <p className="text-base font-bold text-emerald-400">{newLeadsCount}</p>
+                        <p className="text-zinc-500">New Leads</p>
+                      </div>
+                      <div className="rounded-lg border border-white/10 bg-zinc-950 p-2.5">
+                        <p className="text-base font-bold text-indigo-400">{contactedLeadsCount}</p>
+                        <p className="text-zinc-500">Contacted</p>
+                      </div>
+                      <div className="rounded-lg border border-white/10 bg-zinc-950 p-2.5">
+                        <p className="text-base font-bold text-zinc-400">{archivedLeadsCount}</p>
+                        <p className="text-zinc-500">Archived</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('brand')}
+                        className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/10"
+                      >
+                        Brand &amp; SEO
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('specialties')}
+                        className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/10"
+                      >
+                        Edit Services
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('pages')}
+                        className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/10"
+                      >
+                        Manage Pages
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
                 {/* Recent Invoices & Recent Leads */}
@@ -2444,30 +2576,63 @@ export function AdminClient({
           )}
 
           {/* 10. LEADS */}
-          {activeTab === 'leads' && (
+          {activeTab === 'leads' && (() => {
+            const filteredLeads = leads.filter((lead) => {
+              const matchesStatus =
+                leadStatusFilter === 'all' || lead.status === leadStatusFilter;
+              const q = leadSearch.trim().toLowerCase();
+              const matchesSearch =
+                !q ||
+                lead.name.toLowerCase().includes(q) ||
+                lead.email.toLowerCase().includes(q) ||
+                (lead.company || '').toLowerCase().includes(q) ||
+                (lead.specialty || '').toLowerCase().includes(q);
+              return matchesStatus && matchesSearch;
+            });
+
+            return (
             <div className="space-y-4 rounded-2xl border border-white/10 bg-black p-6">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 className="text-lg font-bold text-white">
-                  Submitted Project Inquiries ({leads.length})
+                  Submitted Project Inquiries ({filteredLeads.length})
                 </h2>
-                <button
-                  type="button"
-                  onClick={fetchWorkspaceData}
-                  className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-zinc-300 hover:bg-white/10"
-                >
-                  Refresh
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={leadSearch}
+                    onChange={(e) => setLeadSearch(e.target.value)}
+                    placeholder="Search name, email, service..."
+                    className="rounded-lg border border-white/15 bg-zinc-950 px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+                  />
+                  <select
+                    value={leadStatusFilter}
+                    onChange={(e) => setLeadStatusFilter(e.target.value)}
+                    className="rounded-lg border border-white/15 bg-zinc-950 px-2.5 py-1.5 text-xs text-white"
+                  >
+                    <option value="all">All Status</option>
+                    <option value="new">New</option>
+                    <option value="contacted">Contacted</option>
+                    <option value="archived">Archived</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={fetchWorkspaceData}
+                    className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-zinc-300 hover:bg-white/10"
+                  >
+                    Refresh
+                  </button>
+                </div>
               </div>
 
               {loadingLeads ? (
                 <p className="text-xs text-zinc-500">Loading inquiries...</p>
-              ) : leads.length === 0 ? (
+              ) : filteredLeads.length === 0 ? (
                 <p className="rounded-xl border border-white/10 bg-zinc-950 p-8 text-center text-sm text-zinc-500">
-                  No project inquiries submitted yet.
+                  No matching project inquiries found.
                 </p>
               ) : (
                 <div className="space-y-3">
-                  {leads.map((lead) => (
+                  {filteredLeads.map((lead) => (
                     <div
                       key={lead.id}
                       className="rounded-xl border border-white/10 bg-zinc-950 p-4"
@@ -2527,7 +2692,8 @@ export function AdminClient({
                 </div>
               )}
             </div>
-          )}
+            );
+          })()}
 
           {/* 11. SECTION VISIBILITY */}
           {activeTab === 'visibility' && (

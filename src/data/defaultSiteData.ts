@@ -8,7 +8,7 @@ export const defaultSiteData: SiteConfig = {
     logoMode: 'raw',
     accentColor: '#4F46E5',
     accentSecondary: '#3B82F6',
-    email: 'hello@semanticerror.agency',
+    email: 'hello@semanticerror.digital',
     phone: '+44 20 7946 0192 · +1 (415) 890-4321',
     location: 'London, UK · New York, USA (Remote-First)',
   },
