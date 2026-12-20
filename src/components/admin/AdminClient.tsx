@@ -104,20 +104,23 @@ export function AdminClient({
   initialConfig,
   initialAuthenticated,
   initialAdminEmail,
+  initialAuthError = '',
+  initialDeniedEmail = '',
+  googleConfigured = false,
   storageBackend,
   vercelWarning,
 }: {
   initialConfig: SiteConfig;
   initialAuthenticated: boolean;
   initialAdminEmail: string;
+  initialAuthError?: string;
+  initialDeniedEmail?: string;
+  googleConfigured?: boolean;
   storageBackend: string;
   vercelWarning: boolean;
 }) {
   const [authed, setAuthed] = useState(initialAuthenticated);
   const [adminEmail, setAdminEmail] = useState(initialAdminEmail);
-  const [loginEmail, setLoginEmail] = useState('');
-  const [loginError, setLoginError] = useState('');
-  const [loggingIn, setLoggingIn] = useState(false);
 
   const [config, setConfig] = useState<SiteConfig>(initialConfig);
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
@@ -203,30 +206,6 @@ export function AdminClient({
       notify('ok', `${lead.name} added to Clients CRM!`);
     } catch (err) {
       notify('err', err instanceof Error ? err.message : 'Conversion failed');
-    }
-  }
-
-  async function handleLogin(e: React.FormEvent) {
-    e.preventDefault();
-    setLoggingIn(true);
-    setLoginError('');
-    try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: loginEmail }),
-      });
-      const data = (await res.json()) as { error?: string; email?: string };
-      if (!res.ok) {
-        throw new Error(data.error || 'Unauthorized Gmail');
-      }
-      setAuthed(true);
-      setAdminEmail(data.email || loginEmail.trim().toLowerCase());
-      setLoginEmail('');
-    } catch (err) {
-      setLoginError(err instanceof Error ? err.message : 'Login failed');
-    } finally {
-      setLoggingIn(false);
     }
   }
 
@@ -368,56 +347,92 @@ export function AdminClient({
   }
 
   if (!authed) {
+    const errorMessage =
+      initialAuthError === 'unauthorized'
+        ? `Access denied${initialDeniedEmail ? ` for ${initialDeniedEmail}` : ''}. Ask the team admin to add your Google account.`
+        : initialAuthError === 'google_not_configured'
+          ? 'Google OAuth is not configured yet. Add GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel Environment Variables.'
+          : initialAuthError === 'oauth_cancelled'
+            ? 'Google sign-in was cancelled.'
+            : initialAuthError
+              ? 'Google sign-in failed. Please try again.'
+              : '';
+
     return (
-      <div className="flex min-h-screen items-center justify-center bg-black px-4">
-        <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#07070a] p-8 shadow-[0_0_80px_-20px_rgba(79,70,229,0.4)]">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-300">
-              <Lock className="h-5 w-5" />
-            </span>
-            <div>
-              <h1 className="font-display text-xl font-bold text-white">
-                {config.brand.name} Admin
-              </h1>
-              <p className="text-xs text-zinc-400">
-                Sign in with your authorized Gmail account
-              </p>
-            </div>
+      <div
+        className="flex min-h-screen items-center justify-center bg-[#06070a] px-4"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px)',
+          backgroundSize: '24px 24px',
+        }}
+      >
+        <div className="w-full max-w-md rounded-2xl border border-white/12 bg-[#0d0f14] p-8 text-center shadow-[0_24px_80px_rgba(0,0,0,0.85)]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center overflow-hidden rounded-2xl border border-white/15 bg-black p-2">
+            {config.brand.logoUrl ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={config.brand.logoUrl}
+                alt={config.brand.name}
+                className="h-full w-full object-contain"
+              />
+            ) : (
+              <Lock className="h-6 w-6 text-indigo-400" />
+            )}
           </div>
 
-          <form onSubmit={handleLogin} className="mt-6 space-y-4">
-            <div>
-              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400">
-                Authorized Gmail Address
-              </label>
-              <input
-                type="email"
-                required
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                placeholder="dmnaimrahman@gmail.com"
-                className="w-full rounded-lg border border-white/15 bg-black px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:border-indigo-500 focus:outline-none"
-              />
+          <h1 className="mt-5 font-display text-2xl font-bold tracking-tight text-white">
+            {config.brand.name} CRM
+          </h1>
+          <p className="mt-1.5 text-sm text-zinc-400">
+            Sign in with your team Google account
+          </p>
+
+          {errorMessage && (
+            <div className="mt-5 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs text-red-300">
+              {errorMessage}
             </div>
+          )}
 
-            {loginError && (
-              <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-                {loginError}
-              </p>
-            )}
+          {!googleConfigured && !errorMessage && (
+            <div className="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+              Google OAuth credentials (<code>GOOGLE_CLIENT_ID</code> &amp;{' '}
+              <code>GOOGLE_CLIENT_SECRET</code>) are needed in Vercel to enable sign-in.
+            </div>
+          )}
 
-            <button
-              type="submit"
-              disabled={loggingIn}
-              className="w-full rounded-lg bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-black transition hover:bg-zinc-200 disabled:opacity-60"
-            >
-              {loggingIn ? 'Verifying Gmail...' : 'Sign In with Gmail'}
-            </button>
-          </form>
+          <a
+            href="/api/auth/google"
+            className="mt-6 flex w-full items-center justify-center gap-3 rounded-xl border border-white/15 bg-[#12151c] px-4 py-3 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-[#191d27]"
+          >
+            <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+              />
+            </svg>
+            <span>Continue with Google</span>
+          </a>
 
-          <div className="mt-6 text-center">
+          <p className="mt-5 text-xs leading-relaxed text-zinc-500">
+            Access is managed by your team admin. If you can&apos;t sign in, ask them to add you to the team.
+          </p>
+
+          <div className="mt-6 border-t border-white/10 pt-4">
             <Link href="/" className="text-xs text-zinc-500 hover:text-zinc-300">
-              ← Back to Live Website
+              ← Back to {config.brand.name}
             </Link>
           </div>
         </div>
