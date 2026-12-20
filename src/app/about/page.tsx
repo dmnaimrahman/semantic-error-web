@@ -1,9 +1,19 @@
+import type { Metadata } from 'next';
 import { CtaButton } from '@/components/CtaButton';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { getSiteConfig } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getSiteConfig();
+  return {
+    title: 'About Us',
+    description: config.pages.about.subtitle,
+    alternates: { canonical: 'https://www.semanticerror.digital/about' },
+  };
+}
 
 export default async function AboutPage() {
   const config = await getSiteConfig();

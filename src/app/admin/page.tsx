@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { AdminClient } from '@/components/admin/AdminClient';
 import { getAuthenticatedAdminUser } from '@/lib/auth';
 import {
@@ -7,6 +8,11 @@ import {
 } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Admin CRM & Control Center',
+  robots: { index: false, follow: false },
+};
 
 export default async function AdminPage({
   searchParams,

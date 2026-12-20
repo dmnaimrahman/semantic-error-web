@@ -1,8 +1,16 @@
+import type { Metadata } from 'next';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { getSiteConfig } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Insights & Growth Playbooks Blog',
+  description:
+    'Field notes on digital marketing, CRO, SEO, PPC, video editing, AI workflow automation, and custom software engineering.',
+  alternates: { canonical: 'https://www.semanticerror.digital/blog' },
+};
 
 export default async function BlogPage() {
   const config = await getSiteConfig();

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { ArrowUpRight } from 'lucide-react';
 import { CtaButton } from '@/components/CtaButton';
 import { Footer } from '@/components/Footer';
@@ -5,6 +6,17 @@ import { Navbar } from '@/components/Navbar';
 import { getSiteConfig } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getSiteConfig();
+  return {
+    title: 'Case Studies & Client Work',
+    description: config.pages.caseStudies.subtitle,
+    alternates: {
+      canonical: 'https://www.semanticerror.digital/case-studies',
+    },
+  };
+}
 
 export default async function CaseStudiesPage() {
   const config = await getSiteConfig();

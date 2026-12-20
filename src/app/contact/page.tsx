@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Clock, Mail, MapPin, Phone } from 'lucide-react';
 import { Footer } from '@/components/Footer';
 import { IntakeForm } from '@/components/IntakeForm';
@@ -5,6 +6,15 @@ import { Navbar } from '@/components/Navbar';
 import { getSiteConfig } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getSiteConfig();
+  return {
+    title: 'Contact Us — Start Your Project',
+    description: config.pages.contact.subtitle,
+    alternates: { canonical: 'https://www.semanticerror.digital/contact' },
+  };
+}
 
 export default async function ContactPage() {
   const config = await getSiteConfig();

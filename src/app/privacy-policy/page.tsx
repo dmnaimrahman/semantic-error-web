@@ -1,8 +1,15 @@
+import type { Metadata } from 'next';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
 import { getSiteConfig } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy',
+  description: 'Privacy Policy for Semantic Error (semanticerror.digital).',
+  alternates: { canonical: 'https://www.semanticerror.digital/privacy-policy' },
+};
 
 export default async function PrivacyPolicyPage() {
   const config = await getSiteConfig();

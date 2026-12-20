@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { CtaButton } from '@/components/CtaButton';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
@@ -5,6 +6,17 @@ import { Reveal } from '@/components/Reveal';
 import { getSiteConfig } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getSiteConfig();
+  return {
+    title: 'Personal Branding & Video Production',
+    description: config.pages.personalBranding.subtitle,
+    alternates: {
+      canonical: 'https://www.semanticerror.digital/personal-branding',
+    },
+  };
+}
 
 export default async function PersonalBrandingPage() {
   const config = await getSiteConfig();

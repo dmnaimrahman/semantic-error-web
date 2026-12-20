@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { CtaButton } from '@/components/CtaButton';
 import { Footer } from '@/components/Footer';
 import { Navbar } from '@/components/Navbar';
@@ -5,6 +6,15 @@ import { SpecialtyIcon } from '@/components/SpecialtyIcon';
 import { getSiteConfig } from '@/lib/storage';
 
 export const dynamic = 'force-dynamic';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getSiteConfig();
+  return {
+    title: 'Specialties & Services',
+    description: config.pages.services.subtitle,
+    alternates: { canonical: 'https://www.semanticerror.digital/services' },
+  };
+}
 
 export default async function ServicesPage() {
   const config = await getSiteConfig();

@@ -176,3 +176,21 @@ body {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* True A4 Invoice Print Styling */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html,
+  body {
+    width: 210mm;
+    min-height: 297mm;
+    background: #ffffff !important;
+    color: #111827 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
