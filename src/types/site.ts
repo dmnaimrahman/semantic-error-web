@@ -192,6 +192,12 @@ export interface ClientRecord {
   createdAt: string;
 }
 
+export interface AdminUser {
+  email: string;
+  role: 'owner' | 'admin';
+  addedAt: string;
+}
+
 export interface SectionVisibility {
   proofBar: boolean;
   pillars: boolean;

@@ -4,6 +4,7 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { put, list } from '@vercel/blob';
 import { defaultSiteData } from '@/data/defaultSiteData';
 import {
+  AdminUser,
   ClientRecord,
   Invoice,
   LeadInquiry,
@@ -441,4 +442,40 @@ export async function getClients(): Promise<ClientRecord[]> {
 
 export async function saveClients(clients: ClientRecord[]): Promise<void> {
   await saveCollection<ClientRecord>('clients', 'clients.json', clients);
+}
+
+export const PRIMARY_OWNER_EMAIL = 'dmnaimrahman@gmail.com';
+
+export async function getAdminUsers(): Promise<AdminUser[]> {
+  const saved = await getCollection<AdminUser>('admin_users', 'admin-users.json');
+  const hasOwner = saved.some(
+    (u) => u.email.toLowerCase() === PRIMARY_OWNER_EMAIL
+  );
+  if (!hasOwner) {
+    return [
+      {
+        email: PRIMARY_OWNER_EMAIL,
+        role: 'owner',
+        addedAt: '2026-01-01T00:00:00.000Z',
+      },
+      ...saved,
+    ];
+  }
+  return saved;
+}
+
+export async function saveAdminUsers(users: AdminUser[]): Promise<void> {
+  const normalized = users.map((u) => ({
+    ...u,
+    email: u.email.trim().toLowerCase(),
+  }));
+  await saveCollection<AdminUser>('admin_users', 'admin-users.json', normalized);
+}
+
+export async function isEmailAuthorizedAdmin(email: string): Promise<boolean> {
+  const clean = email.trim().toLowerCase();
+  if (!clean) return false;
+  if (clean === PRIMARY_OWNER_EMAIL) return true;
+  const users = await getAdminUsers();
+  return users.some((u) => u.email.toLowerCase() === clean);
 }

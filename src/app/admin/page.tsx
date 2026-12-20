@@ -1,5 +1,5 @@
 import { AdminClient } from '@/components/admin/AdminClient';
-import { isAdminAuthenticated, isUsingDefaultPassword } from '@/lib/auth';
+import { getAuthenticatedAdminEmail } from '@/lib/auth';
 import {
   getSiteConfig,
   getStorageBackend,
@@ -9,16 +9,16 @@ import {
 export const dynamic = 'force-dynamic';
 
 export default async function AdminPage() {
-  const [config, authenticated] = await Promise.all([
+  const [config, adminEmail] = await Promise.all([
     getSiteConfig(),
-    isAdminAuthenticated(),
+    getAuthenticatedAdminEmail(),
   ]);
 
   return (
     <AdminClient
       initialConfig={config}
-      initialAuthenticated={authenticated}
-      usingDefaultPassword={isUsingDefaultPassword()}
+      initialAuthenticated={Boolean(adminEmail)}
+      initialAdminEmail={adminEmail || ''}
       storageBackend={getStorageBackend()}
       vercelWarning={isVercelReadOnlyWarning()}
     />

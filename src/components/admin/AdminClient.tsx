@@ -24,6 +24,7 @@ import {
   RotateCcw,
   Save,
   Settings2,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Upload,
@@ -32,6 +33,7 @@ import {
 } from 'lucide-react';
 import { calculateInvoiceTotals, formatMoney } from '@/lib/invoiceUtils';
 import {
+  AdminUser,
   BlogPost,
   ClientRecord,
   CustomPage,
@@ -65,6 +67,7 @@ type AdminTab =
   | 'pages'
   | 'blog'
   | 'visibility'
+  | 'users'
   | 'backup';
 
 const WORKSPACE_TABS: {
@@ -76,6 +79,7 @@ const WORKSPACE_TABS: {
   { id: 'invoices', label: 'Invoices & Billing', icon: Receipt },
   { id: 'clients', label: 'Clients CRM', icon: Users },
   { id: 'leads', label: 'Lead Inquiries', icon: Inbox },
+  { id: 'users', label: 'Admin Users', icon: ShieldCheck },
 ];
 
 const CMS_TABS: {
@@ -99,18 +103,19 @@ const CMS_TABS: {
 export function AdminClient({
   initialConfig,
   initialAuthenticated,
-  usingDefaultPassword,
+  initialAdminEmail,
   storageBackend,
   vercelWarning,
 }: {
   initialConfig: SiteConfig;
   initialAuthenticated: boolean;
-  usingDefaultPassword: boolean;
+  initialAdminEmail: string;
   storageBackend: string;
   vercelWarning: boolean;
 }) {
   const [authed, setAuthed] = useState(initialAuthenticated);
-  const [password, setPassword] = useState('');
+  const [adminEmail, setAdminEmail] = useState(initialAdminEmail);
+  const [loginEmail, setLoginEmail] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -123,6 +128,9 @@ export function AdminClient({
   const [leads, setLeads] = useState<LeadInquiry[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [clients, setClients] = useState<ClientRecord[]>([]);
+  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
+  const [newAdminGmail, setNewAdminGmail] = useState('');
+  const [addingUser, setAddingUser] = useState(false);
   const [draftInvoiceClient, setDraftInvoiceClient] =
     useState<ClientRecord | null>(null);
   const [loadingLeads, setLoadingLeads] = useState(false);
@@ -137,10 +145,11 @@ export function AdminClient({
   async function fetchWorkspaceData() {
     setLoadingLeads(true);
     try {
-      const [leadsRes, invRes, cliRes] = await Promise.all([
+      const [leadsRes, invRes, cliRes, usersRes] = await Promise.all([
         fetch('/api/leads'),
         fetch('/api/invoices'),
         fetch('/api/clients'),
+        fetch('/api/admin-users'),
       ]);
       if (leadsRes.ok) {
         const d = (await leadsRes.json()) as { leads: LeadInquiry[] };
@@ -153,6 +162,10 @@ export function AdminClient({
       if (cliRes.ok) {
         const d = (await cliRes.json()) as { clients: ClientRecord[] };
         setClients(d.clients || []);
+      }
+      if (usersRes.ok) {
+        const d = (await usersRes.json()) as { users: AdminUser[] };
+        setAdminUsers(d.users || []);
       }
     } finally {
       setLoadingLeads(false);
@@ -201,14 +214,15 @@ export function AdminClient({
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email: loginEmail }),
       });
+      const data = (await res.json()) as { error?: string; email?: string };
       if (!res.ok) {
-        const data = (await res.json()) as { error?: string };
-        throw new Error(data.error || 'Invalid password');
+        throw new Error(data.error || 'Unauthorized Gmail');
       }
       setAuthed(true);
-      setPassword('');
+      setAdminEmail(data.email || loginEmail.trim().toLowerCase());
+      setLoginEmail('');
     } catch (err) {
       setLoginError(err instanceof Error ? err.message : 'Login failed');
     } finally {
@@ -219,6 +233,45 @@ export function AdminClient({
   async function handleLogout() {
     await fetch('/api/auth/logout', { method: 'POST' });
     setAuthed(false);
+    setAdminEmail('');
+  }
+
+  async function handleAddAdminUser(e: React.FormEvent) {
+    e.preventDefault();
+    setAddingUser(true);
+    try {
+      const res = await fetch('/api/admin-users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: newAdminGmail }),
+      });
+      const data = (await res.json()) as { users?: AdminUser[]; error?: string };
+      if (!res.ok || !data.users) {
+        throw new Error(data.error || 'Failed to add Gmail user');
+      }
+      setAdminUsers(data.users);
+      setNewAdminGmail('');
+      notify('ok', 'Authorized Gmail added!');
+    } catch (err) {
+      notify('err', err instanceof Error ? err.message : 'Failed to add user');
+    } finally {
+      setAddingUser(false);
+    }
+  }
+
+  async function handleRemoveAdminUser(email: string) {
+    if (!window.confirm(`Revoke admin access for ${email}?`)) return;
+    const res = await fetch(
+      `/api/admin-users?email=${encodeURIComponent(email)}`,
+      { method: 'DELETE' }
+    );
+    const data = (await res.json()) as { users?: AdminUser[]; error?: string };
+    if (res.ok && data.users) {
+      setAdminUsers(data.users);
+      notify('ok', `Removed ${email}`);
+    } else {
+      notify('err', data.error || 'Could not remove user');
+    }
   }
 
   async function handleSave() {
@@ -327,7 +380,7 @@ export function AdminClient({
                 {config.brand.name} Admin
               </h1>
               <p className="text-xs text-zinc-400">
-                Sign in to customize pages, content & images
+                Sign in with your authorized Gmail account
               </p>
             </div>
           </div>
@@ -335,24 +388,17 @@ export function AdminClient({
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
               <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-zinc-400">
-                Admin Password
+                Authorized Gmail Address
               </label>
               <input
-                type="password"
+                type="email"
                 required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter admin password"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="dmnaimrahman@gmail.com"
                 className="w-full rounded-lg border border-white/15 bg-black px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 focus:border-indigo-500 focus:outline-none"
               />
             </div>
-
-            {usingDefaultPassword && (
-              <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-300">
-                Default password is <code className="font-mono font-bold">admin123</code>. Set{' '}
-                <code className="font-mono">ADMIN_PASSWORD</code> in Vercel Environment Variables before going live.
-              </p>
-            )}
 
             {loginError && (
               <p className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
@@ -365,7 +411,7 @@ export function AdminClient({
               disabled={loggingIn}
               className="w-full rounded-lg bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-black transition hover:bg-zinc-200 disabled:opacity-60"
             >
-              {loggingIn ? 'Signing in...' : 'Sign In to Admin Panel'}
+              {loggingIn ? 'Verifying Gmail...' : 'Sign In with Gmail'}
             </button>
           </form>
 
@@ -394,6 +440,11 @@ export function AdminClient({
             <span className="hidden rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-zinc-400 sm:inline-block">
               Storage: {storageBackend}
             </span>
+            {adminEmail && (
+              <span className="hidden rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] text-indigo-300 md:inline-block">
+                {adminEmail}
+              </span>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -864,6 +915,81 @@ export function AdminClient({
                 setActiveTab('invoices');
               }}
             />
+          )}
+
+          {/* ADMIN USERS TAB */}
+          {activeTab === 'users' && (
+            <div className="space-y-6 rounded-2xl border border-white/10 bg-black p-6">
+              <div>
+                <h2 className="text-lg font-bold text-white">
+                  Authorized Admin Users ({adminUsers.length})
+                </h2>
+                <p className="text-xs text-zinc-400">
+                  Only Gmail addresses listed here can sign in to the Admin Panel (no password required).
+                </p>
+              </div>
+
+              <form
+                onSubmit={handleAddAdminUser}
+                className="flex flex-wrap items-center gap-3 rounded-xl border border-indigo-500/25 bg-zinc-950 p-4"
+              >
+                <input
+                  type="email"
+                  required
+                  value={newAdminGmail}
+                  onChange={(e) => setNewAdminGmail(e.target.value)}
+                  placeholder="teammate@gmail.com"
+                  className="min-w-[240px] flex-1 rounded-lg border border-white/15 bg-black px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:border-indigo-500 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={addingUser}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white hover:bg-indigo-500 disabled:opacity-60"
+                >
+                  <UserPlus className="h-3.5 w-3.5" />
+                  {addingUser ? 'Adding...' : 'Add Gmail User'}
+                </button>
+              </form>
+
+              <div className="space-y-2.5">
+                {adminUsers.map((u) => (
+                  <div
+                    key={u.email}
+                    className="flex items-center justify-between rounded-xl border border-white/10 bg-zinc-950 px-4 py-3"
+                  >
+                    <div>
+                      <p className="text-sm font-semibold text-white">
+                        {u.email}
+                      </p>
+                      <p className="text-[11px] text-zinc-500">
+                        Added {new Date(u.addedAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                          u.role === 'owner'
+                            ? 'border border-indigo-500/30 bg-indigo-500/15 text-indigo-300'
+                            : 'border border-white/15 bg-white/5 text-zinc-300'
+                        }`}
+                      >
+                        {u.role}
+                      </span>
+                      {u.role !== 'owner' && (
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveAdminUser(u.email)}
+                          className="rounded p-1.5 text-red-400 hover:bg-red-500/10"
+                          title="Revoke access"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
           {/* 1. BRAND & SEO */}
           {activeTab === 'brand' && (

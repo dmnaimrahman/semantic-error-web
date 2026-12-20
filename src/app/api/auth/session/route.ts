@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
-import { isAdminAuthenticated, isUsingDefaultPassword } from '@/lib/auth';
+import { getAuthenticatedAdminEmail } from '@/lib/auth';
 import { getStorageBackend, isVercelReadOnlyWarning } from '@/lib/storage';
 
 export async function GET() {
-  const authenticated = await isAdminAuthenticated();
+  const email = await getAuthenticatedAdminEmail();
   return NextResponse.json({
-    authenticated,
-    usingDefaultPassword: isUsingDefaultPassword(),
+    authenticated: Boolean(email),
+    email,
     storageBackend: getStorageBackend(),
     vercelWarning: isVercelReadOnlyWarning(),
   });
