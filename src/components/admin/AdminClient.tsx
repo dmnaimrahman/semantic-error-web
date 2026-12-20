@@ -4,19 +4,22 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
+  Bell,
+  Briefcase,
   CheckCircle2,
   CreditCard,
   Download,
-  ExternalLink,
   Eye,
   FileText,
   Globe,
+  Home,
   Inbox,
   Layers,
   LayoutDashboard,
   LayoutGrid,
   Lock,
   LogOut,
+  Menu,
   MessageSquareQuote,
   Palette,
   Plus,
@@ -30,6 +33,7 @@ import {
   Upload,
   UserPlus,
   Users,
+  X,
 } from 'lucide-react';
 import { calculateInvoiceTotals, formatMoney } from '@/lib/invoiceUtils';
 import {
@@ -123,6 +127,7 @@ export function AdminClient({
 
   const [authed, setAuthed] = useState(initialAuthenticated);
   const [adminEmail, setAdminEmail] = useState(initialAdminEmail);
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const [config, setConfig] = useState<SiteConfig>(initialConfig);
   const [activeTab, setActiveTab] = useState<AdminTab>(firstAllowedTab);
@@ -475,159 +480,240 @@ export function AdminClient({
     );
   }
 
-  return (
-    <div className="min-h-screen bg-[#040406] text-white">
-      {/* Top Admin Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-black/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <span className="rounded-md bg-indigo-600 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-              CMS
-            </span>
-            <h1 className="font-display text-base font-bold text-white sm:text-lg">
-              {config.brand.name} Control Center
-            </h1>
-            <span className="hidden rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 text-[11px] text-zinc-400 sm:inline-block">
-              Storage: {storageBackend}
-            </span>
-            {adminEmail && (
-              <span className="hidden rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] text-indigo-300 md:inline-block">
-                {adminEmail}
-              </span>
-            )}
-          </div>
+  const unreadLeadsCount = leads.filter((l) => l.status === 'new').length;
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/"
-              target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-white/5 hover:text-white"
-            >
-              View Site <ExternalLink className="h-3.5 w-3.5" />
-            </Link>
+  return (
+    <div className="flex min-h-screen bg-[#101115] text-white">
+      {/* Fixed Left Sidebar (TRESSA Admin Portal style) */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-white/10 bg-[#0d0e11] transition-transform duration-200 lg:static lg:translate-x-0 ${
+          mobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex h-14 items-center justify-between border-b border-white/10 px-4">
+          <div className="flex items-center gap-2.5">
+            {config.brand.logoUrl && (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                src={config.brand.logoUrl}
+                alt={config.brand.name}
+                className="h-6 w-6 rounded object-contain"
+              />
+            )}
+            <div>
+              <p className="font-display text-sm font-bold leading-none text-white">
+                {config.brand.name}
+              </p>
+              <p className="mt-0.5 text-[10px] text-zinc-500">Admin Portal</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileSidebarOpen(false)}
+            className="rounded p-1 text-zinc-400 hover:text-white lg:hidden"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+          {visibleWorkspaceTabs.length > 0 && (
+            <div className="space-y-1">
+              {visibleWorkspaceTabs.map((t) => {
+                const Icon = t.icon;
+                const active = activeTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(t.id);
+                      setMobileSidebarOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
+                      active
+                        ? 'border border-white/10 bg-white/[0.08] text-white shadow-sm'
+                        : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          active ? 'text-indigo-400' : 'text-zinc-500'
+                        }`}
+                      />
+                      <span>{t.label}</span>
+                    </span>
+                    {t.id === 'leads' && unreadLeadsCount > 0 && (
+                      <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
+                        {unreadLeadsCount}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {visibleCmsTabs.length > 0 && (
+            <div className="border-t border-white/10 pt-4">
+              <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">
+                Site Settings
+              </p>
+              <div className="space-y-1">
+                {visibleCmsTabs.map((t) => {
+                  const Icon = t.icon;
+                  const active = activeTab === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(t.id);
+                        setMobileSidebarOpen(false);
+                      }}
+                      className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
+                        active
+                          ? 'border border-white/10 bg-white/[0.08] text-white shadow-sm'
+                          : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          active ? 'text-indigo-400' : 'text-zinc-500'
+                        }`}
+                      />
+                      <span>{t.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </nav>
+
+        <div className="border-t border-white/10 p-3 text-[11px] text-zinc-500">
+          <div className="flex items-center justify-between">
+            <span>Storage: {storageBackend}</span>
+            <span className="h-2 w-2 rounded-full bg-emerald-400" />
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content Shell */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top Utility Header Bar */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-white/10 bg-[#111216]/95 px-4 backdrop-blur-md sm:px-6">
+          <div className="flex items-center gap-4">
             <button
               type="button"
-              onClick={handleSave}
-              disabled={saving}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-black transition hover:bg-zinc-200 disabled:opacity-60"
+              onClick={() => setMobileSidebarOpen(true)}
+              className="rounded-lg border border-white/10 p-1.5 text-zinc-300 lg:hidden"
+              aria-label="Open menu"
             >
-              <Save className="h-3.5 w-3.5" />
-              {saving ? 'Publishing...' : 'Publish Changes'}
+              <Menu className="h-4 w-4" />
             </button>
+            <div className="hidden items-center gap-5 text-xs font-medium text-zinc-400 sm:flex">
+              <Link
+                href="/"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 hover:text-white"
+              >
+                <Home className="h-3.5 w-3.5" />
+                Home
+              </Link>
+              <Link
+                href="/services"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 hover:text-white"
+              >
+                <Briefcase className="h-3.5 w-3.5" />
+                Services
+              </Link>
+              <Link
+                href="/case-studies"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 hover:text-white"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Case Studies
+              </Link>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {visibleCmsTabs.length > 0 && (
+              <button
+                type="button"
+                onClick={handleSave}
+                disabled={saving}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 text-xs font-bold text-black transition hover:bg-zinc-200 disabled:opacity-60"
+              >
+                <Save className="h-3.5 w-3.5" />
+                {saving ? 'Publishing...' : 'Publish Changes'}
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => canAccess('leads') && setActiveTab('leads')}
+              className="relative rounded-lg border border-white/10 p-1.5 text-zinc-400 hover:text-white"
+              title="New Leads"
+            >
+              <Bell className="h-4 w-4" />
+              {unreadLeadsCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-indigo-600 text-[9px] font-bold text-white">
+                  {unreadLeadsCount}
+                </span>
+              )}
+            </button>
+
+            <span className="hidden text-xs text-zinc-400 md:inline-block">
+              Welcome, <strong className="text-zinc-200">{adminEmail}</strong>
+            </span>
+
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 px-3 py-2 text-xs text-zinc-400 hover:text-white"
+              className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-zinc-400 hover:bg-white/5 hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Logout
+              <span className="hidden sm:inline">Logout</span>
             </button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {vercelWarning && (
-        <div className="mx-auto mt-4 max-w-7xl px-4">
-          <div className="flex items-start gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-200">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-            <div>
-              <p className="font-semibold">
-                Vercel Persistence Notice: Connect Supabase
-              </p>
-              <p className="mt-1 text-amber-200/80">
-                You are running on Vercel without <code>NEXT_PUBLIC_SUPABASE_URL</code> /{' '}
-                <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>. Add your Supabase and Cloudinary environment variables in Vercel Project Settings so admin edits and image uploads persist across deployments.
-              </p>
+        {vercelWarning && (
+          <div className="mx-6 mt-4">
+            <div className="flex items-start gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
+              <div>
+                <p className="font-semibold">
+                  Vercel Persistence Notice: Connect Supabase
+                </p>
+                <p className="mt-1 text-amber-200/80">
+                  You are running on Vercel without <code>NEXT_PUBLIC_SUPABASE_URL</code> /{' '}
+                  <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>. Add your Supabase and Cloudinary environment variables in Vercel Project Settings so admin edits and image uploads persist across deployments.
+                </p>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {toast && (
-        <div className="fixed right-5 bottom-5 z-50 flex items-center gap-2 rounded-xl border border-white/15 bg-zinc-900 px-4 py-3 text-xs font-medium text-white shadow-2xl">
-          {toast.type === 'ok' ? (
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-          ) : (
-            <AlertTriangle className="h-4 w-4 text-red-400" />
-          )}
-          <span>{toast.text}</span>
-        </div>
-      )}
-
-      <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-12">
-        {/* Sidebar Tabs */}
-        <aside className="lg:col-span-3">
-          <div className="sticky top-20 space-y-4 rounded-2xl border border-white/10 bg-black p-3">
-            {visibleWorkspaceTabs.length > 0 && (
-              <div>
-                <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
-                  Sales &amp; CRM
-                </p>
-                <div className="flex flex-row gap-1 overflow-x-auto lg:flex-col">
-                  {visibleWorkspaceTabs.map((t) => {
-                    const Icon = t.icon;
-                    const active = activeTab === t.id;
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => setActiveTab(t.id)}
-                        className={`flex shrink-0 items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-xs font-medium transition ${
-                          active
-                            ? 'bg-indigo-600 text-white'
-                            : 'text-zinc-300 hover:bg-white/[0.04] hover:text-white'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2.5">
-                          <Icon className="h-4 w-4 shrink-0" />
-                          <span>{t.label}</span>
-                        </span>
-                        {t.id === 'leads' &&
-                          leads.filter((l) => l.status === 'new').length > 0 && (
-                            <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
-                              {leads.filter((l) => l.status === 'new').length}
-                            </span>
-                          )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+        {toast && (
+          <div className="fixed right-5 bottom-5 z-50 flex items-center gap-2 rounded-xl border border-white/15 bg-zinc-900 px-4 py-3 text-xs font-medium text-white shadow-2xl">
+            {toast.type === 'ok' ? (
+              <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+            ) : (
+              <AlertTriangle className="h-4 w-4 text-red-400" />
             )}
-
-            {visibleCmsTabs.length > 0 && (
-              <div className={visibleWorkspaceTabs.length > 0 ? 'border-t border-white/10 pt-3' : ''}>
-                <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
-                  Site Settings &amp; CMS
-                </p>
-                <div className="flex flex-row gap-1 overflow-x-auto lg:flex-col">
-                  {visibleCmsTabs.map((t) => {
-                    const Icon = t.icon;
-                    const active = activeTab === t.id;
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => setActiveTab(t.id)}
-                        className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2 text-left text-xs font-medium transition ${
-                          active
-                            ? 'bg-indigo-600 text-white'
-                            : 'text-zinc-400 hover:bg-white/[0.04] hover:text-white'
-                        }`}
-                      >
-                        <Icon className="h-4 w-4 shrink-0" />
-                        <span>{t.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            <span>{toast.text}</span>
           </div>
-        </aside>
+        )}
 
         {/* Main Editor Area */}
-        <div className="lg:col-span-9 space-y-6">
+        <main className="flex-1 p-4 sm:p-6">
+          <div className="mx-auto max-w-6xl space-y-6">
           {/* 0. DASHBOARD OVERVIEW */}
           {activeTab === 'dashboard' && (() => {
             const paidInvoices = invoices.filter((i) => i.status === 'paid');
@@ -3070,7 +3156,8 @@ export function AdminClient({
               </div>
             </div>
           )}
-        </div>
+          </div>
+        </main>
       </div>
     </div>
   );
