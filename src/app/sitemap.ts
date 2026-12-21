@@ -20,6 +20,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/privacy-policy`, lastModified: now },
   ];
 
+  const blogRoutes: MetadataRoute.Sitemap = (config.blogPosts || [])
+    .filter((b) => b.published && b.slug)
+    .map((b) => ({
+      url: `${BASE_URL}/blog/${b.slug}`,
+      lastModified: b.publishedAt ? new Date(b.publishedAt) : now,
+    }));
+
   const customRoutes: MetadataRoute.Sitemap = (config.customPages || [])
     .filter((p) => p.published && p.slug)
     .map((p) => ({
@@ -27,5 +34,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: now,
     }));
 
-  return [...staticRoutes, ...customRoutes];
+  return [...staticRoutes, ...blogRoutes, ...customRoutes];
 }

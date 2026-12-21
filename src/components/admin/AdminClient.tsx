@@ -7,6 +7,8 @@ import {
   Bell,
   Briefcase,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   CreditCard,
   Download,
   Eye,
@@ -68,7 +70,6 @@ const WORKSPACE_TABS: {
   { id: 'invoices', label: 'Invoices & Billing', icon: Receipt },
   { id: 'clients', label: 'Clients CRM', icon: Users },
   { id: 'leads', label: 'Lead Inquiries', icon: Inbox },
-  { id: 'users', label: 'Admin Users', icon: ShieldCheck },
 ];
 
 const CMS_TABS: {
@@ -76,6 +77,7 @@ const CMS_TABS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
+  { id: 'users', label: 'Admin Users', icon: ShieldCheck },
   { id: 'brand', label: 'Brand & SEO', icon: Palette },
   { id: 'navigation', label: 'Header & Footer', icon: Globe },
   { id: 'hero', label: 'Hero & Pillars', icon: Sparkles },
@@ -128,6 +130,17 @@ export function AdminClient({
   const [authed, setAuthed] = useState(initialAuthenticated);
   const [adminEmail, setAdminEmail] = useState(initialAdminEmail);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [siteSettingsOpen, setSiteSettingsOpen] = useState(
+    visibleWorkspaceTabs.length === 0
+  );
+
+  const openTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    if (CMS_TABS.some((t) => t.id === tab)) {
+      setSiteSettingsOpen(true);
+    }
+    setMobileSidebarOpen(false);
+  };
 
   const [config, setConfig] = useState<SiteConfig>(initialConfig);
   const [activeTab, setActiveTab] = useState<AdminTab>(firstAllowedTab);
@@ -556,38 +569,51 @@ export function AdminClient({
           )}
 
           {visibleCmsTabs.length > 0 && (
-            <div className="border-t border-white/10 pt-4">
-              <p className="px-3 pb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">
-                Site Settings
-              </p>
-              <div className="space-y-1">
-                {visibleCmsTabs.map((t) => {
-                  const Icon = t.icon;
-                  const active = activeTab === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => {
-                        setActiveTab(t.id);
-                        setMobileSidebarOpen(false);
-                      }}
-                      className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
-                        active
-                          ? 'border border-white/10 bg-white/[0.08] text-white shadow-sm'
-                          : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
-                      }`}
-                    >
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${
-                          active ? 'text-indigo-400' : 'text-zinc-500'
+            <div className="border-t border-white/10 pt-3">
+              <button
+                type="button"
+                onClick={() => setSiteSettingsOpen((v) => !v)}
+                aria-expanded={siteSettingsOpen}
+                className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-semibold uppercase tracking-[0.14em] text-zinc-400 transition hover:bg-white/[0.04] hover:text-white"
+              >
+                <span className="flex items-center gap-2">
+                  <Settings2 className="h-4 w-4 text-zinc-500" />
+                  <span>Site Settings</span>
+                </span>
+                {siteSettingsOpen ? (
+                  <ChevronDown className="h-4 w-4 text-zinc-500" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 text-zinc-500" />
+                )}
+              </button>
+
+              {siteSettingsOpen && (
+                <div className="mt-1.5 space-y-1 pl-1">
+                  {visibleCmsTabs.map((t) => {
+                    const Icon = t.icon;
+                    const active = activeTab === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => openTab(t.id)}
+                        className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
+                          active
+                            ? 'border border-white/10 bg-white/[0.08] text-white shadow-sm'
+                            : 'text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-200'
                         }`}
-                      />
-                      <span>{t.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+                      >
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            active ? 'text-indigo-400' : 'text-zinc-500'
+                          }`}
+                        />
+                        <span>{t.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           )}
         </nav>
@@ -919,21 +945,21 @@ export function AdminClient({
                     <div className="flex flex-wrap gap-2 pt-1">
                       <button
                         type="button"
-                        onClick={() => setActiveTab('brand')}
+                        onClick={() => openTab('brand')}
                         className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/10"
                       >
                         Brand &amp; SEO
                       </button>
                       <button
                         type="button"
-                        onClick={() => setActiveTab('specialties')}
+                        onClick={() => openTab('specialties')}
                         className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/10"
                       >
                         Edit Services
                       </button>
                       <button
                         type="button"
-                        onClick={() => setActiveTab('pages')}
+                        onClick={() => openTab('pages')}
                         className="rounded-lg border border-white/15 bg-white/[0.04] px-3 py-1.5 text-xs text-zinc-200 hover:bg-white/10"
                       >
                         Manage Pages
