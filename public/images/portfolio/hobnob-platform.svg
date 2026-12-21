@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <radialGradient id="g1" cx="0.2" cy="0.15" r="0.85">
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#050508" stop-opacity="1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#g1)"/>
+  <rect x="28" y="24" width="584" height="312" rx="14" fill="#0B0B10" stroke="#27272A" stroke-width="1.5"/>
+  <rect x="28" y="24" width="584" height="38" rx="14" fill="#12121A"/>
+  <circle cx="52" cy="43" r="5" fill="#EF4444" fill-opacity="0.7"/>
+  <circle cx="68" cy="43" r="5" fill="#F59E0B" fill-opacity="0.7"/>
+  <circle cx="84" cy="43" r="5" fill="#10B981" fill-opacity="0.7"/>
+  <rect x="220" y="34" width="200" height="18" rx="6" fill="#09090D" stroke="#27272A"/>
+  <text x="275" y="47" fill="#A1A1AA" font-family="monospace" font-size="10">hobnob.bd/crm</text>
+  <rect x="48" y="80" width="130" height="236" rx="10" fill="#0F0F16" stroke="#1F2937"/>
+  <rect x="64" y="98" width="98" height="14" rx="4" fill="#6366F1" fill-opacity="0.35"/>
+  <rect x="64" y="124" width="84" height="10" rx="3" fill="#27272A"/>
+  <rect x="64" y="144" width="90" height="10" rx="3" fill="#27272A"/>
+  <rect x="64" y="164" width="76" height="10" rx="3" fill="#27272A"/>
+  <rect x="64" y="270" width="98" height="28" rx="6" fill="#10B981" fill-opacity="0.18" stroke="#10B981" stroke-opacity="0.4"/>
+  <text x="77" y="288" fill="#6EE7B7" font-family="Inter,sans-serif" font-size="10" font-weight="700">CRM ACTIVE</text>
+  <rect x="194" y="80" width="190" height="96" rx="10" fill="#101018" stroke="#27272A"/>
+  <text x="210" y="104" fill="#71717A" font-family="Inter,sans-serif" font-size="10" font-weight="600">ACTIVE PIPELINE</text>
+  <text x="210" y="138" fill="#FFFFFF" font-family="Inter,sans-serif" font-size="26" font-weight="700">Zero-to-Launch</text>
+  <text x="210" y="160" fill="#818CF8" font-family="Inter,sans-serif" font-size="11" font-weight="600">Brand + Web + Custom CRM</text>
+  <rect x="400" y="80" width="192" height="96" rx="10" fill="#101018" stroke="#27272A"/>
+  <text x="416" y="104" fill="#71717A" font-family="Inter,sans-serif" font-size="10" font-weight="600">LEAD ROUTING</text>
+  <text x="416" y="138" fill="#34D399" font-family="Inter,sans-serif" font-size="26" font-weight="700">100% Synced</text>
+  <text x="416" y="160" fill="#A1A1AA" font-family="Inter,sans-serif" font-size="11">Automated Intake &amp; Status</text>
+  <rect x="194" y="192" width="398" height="124" rx="10" fill="#101018" stroke="#27272A"/>
+  <path d="M216 292 L265 268 L315 276 L368 238 L425 248 L490 212 L568 220" stroke="#6366F1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M216 292 L265 268 L315 276 L368 238 L425 248 L490 212 L568 220 L568 302 L216 302 Z" fill="#6366F1" fill-opacity="0.14"/>
+</svg>

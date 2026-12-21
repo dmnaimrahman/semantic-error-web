@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205 32" fill="none">
+  <rect x="3" y="6" width="20" height="20" rx="4" stroke="#A1A1AA" stroke-width="1.5"/>
+  <path d="M8 21V11L18 21V11" stroke="#E4E4E7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="31" y="21" fill="#D4D4D8" font-family="Inter,system-ui,sans-serif" font-size="13" font-weight="700" letter-spacing="0.06em">NORTHBRIDGE</text>
+</svg>

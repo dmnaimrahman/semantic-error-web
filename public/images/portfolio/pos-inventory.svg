@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <radialGradient id="g4" cx="0.2" cy="0.8" r="0.9">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#050508" stop-opacity="1"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#g4)"/>
+  <rect x="28" y="24" width="584" height="312" rx="14" fill="#0B0B10" stroke="#27272A" stroke-width="1.5"/>
+  <text x="52" y="60" fill="#60A5FA" font-family="Inter,sans-serif" font-size="11" font-weight="700" letter-spacing="0.12em">POS &amp; MULTI-BRANCH INVENTORY SUITE</text>
+  <rect x="52" y="82" width="330" height="228" rx="10" fill="#101018" stroke="#27272A"/>
+  <text x="72" y="112" fill="#FFFFFF" font-family="Inter,sans-serif" font-size="14" font-weight="700">Live Stock Sync</text>
+  <rect x="72" y="130" width="290" height="34" rx="6" fill="#161622"/>
+  <text x="86" y="151" fill="#E4E4E7" font-family="Inter,sans-serif" font-size="11">SKU-1042 • Branch A</text>
+  <text x="300" y="151" fill="#34D399" font-family="monospace" font-size="11">IN STOCK</text>
+  <rect x="72" y="174" width="290" height="34" rx="6" fill="#161622"/>
+  <text x="86" y="195" fill="#E4E4E7" font-family="Inter,sans-serif" font-size="11">SKU-2088 • Branch B</text>
+  <text x="300" y="195" fill="#34D399" font-family="monospace" font-size="11">SYNCED</text>
+  <rect x="72" y="218" width="290" height="34" rx="6" fill="#161622"/>
+  <text x="86" y="239" fill="#E4E4E7" font-family="Inter,sans-serif" font-size="11">Auto-Invoice #INV-948</text>
+  <text x="300" y="239" fill="#818CF8" font-family="monospace" font-size="11">PAID</text>
+  <rect x="400" y="82" width="188" height="228" rx="10" fill="#101018" stroke="#27272A"/>
+  <text x="418" y="112" fill="#71717A" font-family="Inter,sans-serif" font-size="10" font-weight="700">DAILY CHECKOUTS</text>
+  <text x="418" y="150" fill="#FFFFFF" font-family="Inter,sans-serif" font-size="30" font-weight="800">99.98%</text>
+  <text x="418" y="174" fill="#60A5FA" font-family="Inter,sans-serif" font-size="11">Real-Time Inventory</text>
+  <rect x="418" y="206" width="152" height="82" rx="8" fill="#1E1B4B" fill-opacity="0.45" stroke="#4F46E5" stroke-opacity="0.5"/>
+  <text x="434" y="240" fill="#E0E7FF" font-family="Inter,sans-serif" font-size="12" font-weight="700">Multi-Branch</text>
+  <text x="434" y="260" fill="#A5B4FC" font-family="Inter,sans-serif" font-size="11">Web POS Ready</text>
+</svg>
