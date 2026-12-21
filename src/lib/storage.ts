@@ -255,17 +255,24 @@ export async function getLeads(): Promise<LeadInquiry[]> {
         .select('*')
         .order('created_at', { ascending: false });
       if (error || !data) return [];
-      return data.map((row) => ({
-        id: String(row.id),
-        name: String(row.name),
-        email: String(row.email),
-        company: row.company ? String(row.company) : '',
-        specialty: row.specialty ? String(row.specialty) : '',
-        budget: row.budget ? String(row.budget) : '',
-        message: String(row.message),
-        status: (row.status as LeadInquiry['status']) || 'new',
-        createdAt: String(row.created_at),
-      }));
+      return data.map((row) => {
+        const rawBudget = row.budget ? String(row.budget) : '';
+        const phoneFromBudget = rawBudget.startsWith('phone:')
+          ? rawBudget.slice(6)
+          : '';
+        return {
+          id: String(row.id),
+          name: String(row.name),
+          email: String(row.email),
+          phone: row.phone ? String(row.phone) : phoneFromBudget,
+          company: row.company ? String(row.company) : '',
+          specialty: row.specialty ? String(row.specialty) : '',
+          budget: rawBudget.startsWith('phone:') ? '' : rawBudget,
+          message: String(row.message || ''),
+          status: (row.status as LeadInquiry['status']) || 'new',
+          createdAt: String(row.created_at),
+        };
+      });
     }
     if (backend === 'upstash-redis') {
       return (await redisGet<LeadInquiry[]>(LEADS_KEY)) || [];
@@ -302,14 +309,36 @@ export async function createLead(lead: LeadInquiry): Promise<void> {
       id: lead.id,
       name: lead.name,
       email: lead.email,
+      phone: lead.phone || '',
       company: lead.company || '',
       specialty: lead.specialty || '',
       budget: lead.budget || '',
-      message: lead.message,
+      message: lead.message || '',
       status: lead.status,
       created_at: lead.createdAt,
     });
-    if (error) throw new Error(`Supabase insert failed: ${error.message}`);
+    if (error) {
+      if (error.message.includes('phone')) {
+        const { error: fallbackErr } = await supabase
+          .from('semantic_error_leads')
+          .insert({
+            id: lead.id,
+            name: lead.name,
+            email: lead.email,
+            company: lead.company || '',
+            specialty: lead.specialty || '',
+            budget: lead.phone ? `phone:${lead.phone}` : lead.budget || '',
+            message: lead.message || '',
+            status: lead.status,
+            created_at: lead.createdAt,
+          });
+        if (fallbackErr) {
+          throw new Error(`Supabase insert failed: ${fallbackErr.message}`);
+        }
+        return;
+      }
+      throw new Error(`Supabase insert failed: ${error.message}`);
+    }
     return;
   }
   const existing = await getLeads();

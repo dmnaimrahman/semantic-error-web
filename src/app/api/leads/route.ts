@@ -25,9 +25,12 @@ function escapeHtml(str: string): string {
 function buildAdminEmailHtml(lead: LeadInquiry, brandName: string): string {
   const safeName = escapeHtml(lead.name);
   const safeEmail = escapeHtml(lead.email);
+  const safePhone = escapeHtml(lead.phone);
   const safeCompany = escapeHtml(lead.company || 'Not specified');
-  const safeSpecialty = escapeHtml(lead.specialty || 'General Inquiry');
-  const safeMessage = escapeHtml(lead.message).replace(/\n/g, '<br />');
+  const safeSpecialty = escapeHtml(lead.specialty || 'Not specified');
+  const safeMessage = lead.message
+    ? escapeHtml(lead.message).replace(/\n/g, '<br />')
+    : 'No additional notes provided.';
   const submittedAt = new Date(lead.createdAt).toUTCString();
 
   return `
@@ -56,6 +59,10 @@ function buildAdminEmailHtml(lead: LeadInquiry, brandName: string): string {
                 <tr>
                   <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;color:#6b7280;">Email</td>
                   <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;font-weight:600;"><a href="mailto:${safeEmail}" style="color:#4f46e5;text-decoration:none;">${safeEmail}</a></td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;color:#6b7280;">Contact Number</td>
+                  <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;font-weight:600;"><a href="tel:${safePhone.replace(/\s+/g, '')}" style="color:#111827;text-decoration:none;">${safePhone}</a></td>
                 </tr>
                 <tr>
                   <td style="padding:10px 0;border-bottom:1px solid #e5e7eb;color:#6b7280;">Company</td>
@@ -103,8 +110,9 @@ function buildClientConfirmationHtml(
   brandLocation: string
 ): string {
   const safeName = escapeHtml(lead.name);
+  const safePhone = escapeHtml(lead.phone);
   const safeCompany = escapeHtml(lead.company || '');
-  const safeSpecialty = escapeHtml(lead.specialty || 'your project');
+  const safeSpecialty = escapeHtml(lead.specialty || 'Custom Strategy');
 
   return `
 <!DOCTYPE html>
@@ -130,7 +138,11 @@ function buildClientConfirmationHtml(
 
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:16px;font-size:13px;">
                 <tr>
-                  <td style="padding:6px 0;color:#6b7280;width:140px;">Service Requested</td>
+                  <td style="padding:6px 0;color:#6b7280;width:140px;">Contact Number</td>
+                  <td style="padding:6px 0;font-weight:600;color:#111827;">${safePhone}</td>
+                </tr>
+                <tr>
+                  <td style="padding:6px 0;color:#6b7280;">Service Requested</td>
                   <td style="padding:6px 0;font-weight:600;color:#111827;">${safeSpecialty}</td>
                 </tr>
                 ${safeCompany ? `<tr>
@@ -229,11 +241,23 @@ export async function POST(req: Request) {
     const body = (await req.json()) as Partial<LeadInquiry>;
     const name = body.name?.trim();
     const email = body.email?.trim();
-    const message = body.message?.trim();
+    const phone = body.phone?.trim() || '';
+    const message = body.message?.trim() || '';
 
-    if (!name || !email || !message) {
+    if (!name || !email || !phone) {
       return NextResponse.json(
-        { error: 'Name, email, and project details are required.' },
+        { error: 'Name, email, and international contact number are required.' },
+        { status: 400 }
+      );
+    }
+
+    const normalizedPhone = phone.replace(/[\s\-().]/g, '');
+    if (!/^\+[1-9]\d{6,14}$/.test(normalizedPhone)) {
+      return NextResponse.json(
+        {
+          error:
+            'Please provide a valid international contact number starting with + and country code (e.g., +447700900123).',
+        },
         { status: 400 }
       );
     }
@@ -242,6 +266,7 @@ export async function POST(req: Request) {
       id: `lead-${Date.now()}`,
       name,
       email,
+      phone,
       company: body.company?.trim() || '',
       specialty: body.specialty?.trim() || '',
       budget: body.budget?.trim() || '',

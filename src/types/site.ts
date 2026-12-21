@@ -142,6 +142,7 @@ export interface LeadInquiry {
   id: string;
   name: string;
   email: string;
+  phone: string;
   company?: string;
   specialty?: string;
   budget?: string;

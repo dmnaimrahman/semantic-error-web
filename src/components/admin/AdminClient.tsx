@@ -215,6 +215,7 @@ export function AdminClient({
         body: JSON.stringify({
           name: lead.name,
           email: lead.email,
+          phone: lead.phone || '',
           company: lead.company || '',
           country: 'UK / USA',
           notes: `Converted from Lead (${lead.specialty || 'Inquiry'}${lead.budget ? ` · ${lead.budget}` : ''})`,
@@ -4071,6 +4072,7 @@ export function AdminClient({
                 !q ||
                 lead.name.toLowerCase().includes(q) ||
                 lead.email.toLowerCase().includes(q) ||
+                (lead.phone || '').toLowerCase().includes(q) ||
                 (lead.company || '').toLowerCase().includes(q) ||
                 (lead.specialty || '').toLowerCase().includes(q);
               return matchesStatus && matchesSearch;
@@ -4128,7 +4130,8 @@ export function AdminClient({
                           <p className="text-sm font-semibold text-white">
                             {lead.name}{' '}
                             <span className="text-xs font-normal text-zinc-400">
-                              ({lead.email})
+                              ({lead.email}
+                              {lead.phone ? ` · ${lead.phone}` : ''})
                             </span>
                           </p>
                           <p className="text-xs text-indigo-400">
