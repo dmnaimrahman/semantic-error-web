@@ -1503,7 +1503,7 @@ export function AdminClient({
 
               <div className="space-y-4 border-t border-white/10 pt-5">
                 <h2 className="text-lg font-bold text-white">Footer</h2>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid gap-4 sm:grid-cols-3">
                   <InputField
                     label="Big Display Headline"
                     value={config.footer.bigHeadline}
@@ -1511,6 +1511,16 @@ export function AdminClient({
                       setConfig({
                         ...config,
                         footer: { ...config.footer, bigHeadline: v },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="Email Label"
+                    value={config.footer.emailLabel}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        footer: { ...config.footer, emailLabel: v },
                       })
                     }
                   />
@@ -1524,6 +1534,73 @@ export function AdminClient({
                       })
                     }
                   />
+                </div>
+
+                <div className="space-y-2 pt-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                      Social Links
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfig({
+                          ...config,
+                          footer: {
+                            ...config.footer,
+                            socials: [
+                              ...config.footer.socials,
+                              { id: `soc-${Date.now()}`, label: 'Instagram', href: 'https://instagram.com' },
+                            ],
+                          },
+                        })
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1 text-xs text-white hover:bg-white/10"
+                    >
+                      <Plus className="h-3 w-3" /> Add Social
+                    </button>
+                  </div>
+                  {config.footer.socials.map((soc, idx) => (
+                    <div
+                      key={soc.id}
+                      className="grid gap-2 rounded-lg border border-white/10 bg-zinc-950 p-3 sm:grid-cols-12 sm:items-center"
+                    >
+                      <div className="sm:col-span-4">
+                        <InputField
+                          label="Platform"
+                          value={soc.label}
+                          onChange={(v) => {
+                            const socials = [...config.footer.socials];
+                            socials[idx] = { ...soc, label: v };
+                            setConfig({ ...config, footer: { ...config.footer, socials } });
+                          }}
+                        />
+                      </div>
+                      <div className="sm:col-span-7">
+                        <InputField
+                          label="Profile URL"
+                          value={soc.href}
+                          onChange={(v) => {
+                            const socials = [...config.footer.socials];
+                            socials[idx] = { ...soc, href: v };
+                            setConfig({ ...config, footer: { ...config.footer, socials } });
+                          }}
+                        />
+                      </div>
+                      <div className="pt-4 sm:col-span-1 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const socials = config.footer.socials.filter((_, i) => i !== idx);
+                            setConfig({ ...config, footer: { ...config.footer, socials } });
+                          }}
+                          className="rounded p-1.5 text-red-400 hover:bg-red-500/10"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -1632,19 +1709,171 @@ export function AdminClient({
                 }
               />
 
-              <InputField
-                label="Hero Showreel Video URL (optional MP4)"
-                value={config.hero.showreelVideoUrl}
-                onChange={(v) =>
-                  setConfig({
-                    ...config,
-                    hero: { ...config.hero, showreelVideoUrl: v },
-                  })
-                }
-              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <InputField
+                  label="Showreel Caption"
+                  value={config.hero.showreelCaption}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      hero: { ...config.hero, showreelCaption: v },
+                    })
+                  }
+                />
+                <InputField
+                  label="Hero Showreel Video URL (optional MP4)"
+                  value={config.hero.showreelVideoUrl}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      hero: { ...config.hero, showreelVideoUrl: v },
+                    })
+                  }
+                />
+              </div>
+
+              {/* Client Logos Marquee */}
+              <div className="space-y-3 border-t border-white/10 pt-5">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-bold text-white">Hero Client Logo Marquee</h3>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfig({
+                        ...config,
+                        hero: {
+                          ...config.hero,
+                          clientLogos: [
+                            ...config.hero.clientLogos,
+                            { id: `cl-${Date.now()}`, name: 'New Client' },
+                          ],
+                        },
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-3 py-1 text-xs text-white hover:bg-white/10"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add Client
+                  </button>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {config.hero.clientLogos.map((cl, idx) => (
+                    <div
+                      key={cl.id}
+                      className="space-y-2 rounded-xl border border-white/10 bg-zinc-950 p-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex-1">
+                          <InputField
+                            label="Client Name"
+                            value={cl.name}
+                            onChange={(v) => {
+                              const clientLogos = [...config.hero.clientLogos];
+                              clientLogos[idx] = { ...cl, name: v };
+                              setConfig({ ...config, hero: { ...config.hero, clientLogos } });
+                            }}
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const clientLogos = config.hero.clientLogos.filter((_, i) => i !== idx);
+                            setConfig({ ...config, hero: { ...config.hero, clientLogos } });
+                          }}
+                          className="mt-4 rounded p-1.5 text-red-400 hover:bg-red-500/10"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <ImageField
+                        label="Logo Image (Optional)"
+                        value={cl.logoUrl}
+                        onChange={(url) => {
+                          const clientLogos = [...config.hero.clientLogos];
+                          clientLogos[idx] = { ...cl, logoUrl: url };
+                          setConfig({ ...config, hero: { ...config.hero, clientLogos } });
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Social Proof Bar */}
+              <div className="space-y-3 border-t border-white/10 pt-5">
+                <h3 className="text-base font-bold text-white">Social Proof Bar (4.9 ★)</h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <InputField
+                    label="Rating Score"
+                    value={config.proofBar.rating}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        proofBar: { ...config.proofBar, rating: v },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="Rating Label"
+                    value={config.proofBar.ratingLabel}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        proofBar: { ...config.proofBar, ratingLabel: v },
+                      })
+                    }
+                  />
+                </div>
+              </div>
 
               <div className="space-y-4 border-t border-white/10 pt-5">
-                <h3 className="text-base font-bold text-white">Value Pillars</h3>
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-bold text-white">Value Pillars</h3>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfig({
+                        ...config,
+                        pillars: {
+                          ...config.pillars,
+                          items: [
+                            ...config.pillars.items,
+                            {
+                              id: `pil-${Date.now()}`,
+                              title: 'New Pillar',
+                              description: 'Describe this core pillar...',
+                              badge: `0${config.pillars.items.length + 1} / PILLAR`,
+                            },
+                          ],
+                        },
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-3 py-1 text-xs text-white hover:bg-white/10"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add Pillar
+                  </button>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <InputField
+                    label="Pillars Section Title"
+                    value={config.pillars.title}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pillars: { ...config.pillars, title: v },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="Pillars Section Subtitle"
+                    value={config.pillars.subtitle}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pillars: { ...config.pillars, subtitle: v },
+                      })
+                    }
+                  />
+                </div>
                 {config.pillars.items.map((pil, idx) => (
                   <div
                     key={pil.id}
@@ -1912,6 +2141,42 @@ export function AdminClient({
                 </button>
               </div>
 
+              <div className="grid gap-3 sm:grid-cols-3">
+                <InputField
+                  label="Portfolio Title"
+                  value={config.portfolio.title}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      portfolio: { ...config.portfolio, title: v },
+                    })
+                  }
+                />
+                <InputField
+                  label="Portfolio Subtitle"
+                  value={config.portfolio.subtitle}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      portfolio: { ...config.portfolio, subtitle: v },
+                    })
+                  }
+                />
+                <InputField
+                  label="Filter Tabs (comma-separated)"
+                  value={config.portfolio.tabs.join(', ')}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      portfolio: {
+                        ...config.portfolio,
+                        tabs: v.split(',').map((s) => s.trim()).filter(Boolean),
+                      },
+                    })
+                  }
+                />
+              </div>
+
               <div className="space-y-4">
                 {config.portfolio.items.map((item, idx) => (
                   <div
@@ -2012,6 +2277,258 @@ export function AdminClient({
                         });
                       }}
                     />
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <InputField
+                        label="Live URL (Optional)"
+                        value={item.liveUrl || ''}
+                        onChange={(v) => {
+                          const items = [...config.portfolio.items];
+                          items[idx] = { ...item, liveUrl: v };
+                          setConfig({
+                            ...config,
+                            portfolio: { ...config.portfolio, items },
+                          });
+                        }}
+                      />
+                      <InputField
+                        label="Tags (comma-separated)"
+                        value={item.tags.join(', ')}
+                        onChange={(v) => {
+                          const items = [...config.portfolio.items];
+                          items[idx] = {
+                            ...item,
+                            tags: v.split(',').map((s) => s.trim()).filter(Boolean),
+                          };
+                          setConfig({
+                            ...config,
+                            portfolio: { ...config.portfolio, items },
+                          });
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Results Wall */}
+              <div className="space-y-4 border-t border-white/10 pt-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-bold text-white">
+                    Results Wall ({config.resultsWall.items.length})
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfig({
+                        ...config,
+                        resultsWall: {
+                          ...config.resultsWall,
+                          items: [
+                            ...config.resultsWall.items,
+                            {
+                              id: `rw-${Date.now()}`,
+                              brand: 'Client Brand',
+                              handle: '@client',
+                              metric: '+120% ROI',
+                              quote: 'Verified result quote...',
+                              platform: 'LinkedIn',
+                            },
+                          ],
+                        },
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white hover:bg-white/10"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add Result Card
+                  </button>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <InputField
+                    label="Section Title"
+                    value={config.resultsWall.title}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        resultsWall: { ...config.resultsWall, title: v },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="Section Subtitle"
+                    value={config.resultsWall.subtitle}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        resultsWall: { ...config.resultsWall, subtitle: v },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="CTA Button Text"
+                    value={config.resultsWall.ctaText}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        resultsWall: { ...config.resultsWall, ctaText: v },
+                      })
+                    }
+                  />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {config.resultsWall.items.map((rw, idx) => (
+                    <div
+                      key={rw.id}
+                      className="space-y-2 rounded-xl border border-white/10 bg-zinc-950 p-3.5"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-indigo-300">
+                          {rw.brand}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const items = config.resultsWall.items.filter((_, i) => i !== idx);
+                            setConfig({
+                              ...config,
+                              resultsWall: { ...config.resultsWall, items },
+                            });
+                          }}
+                          className="rounded p-1 text-red-400 hover:bg-red-500/10"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <div className="grid gap-2 sm:grid-cols-3">
+                        <InputField
+                          label="Brand"
+                          value={rw.brand}
+                          onChange={(v) => {
+                            const items = [...config.resultsWall.items];
+                            items[idx] = { ...rw, brand: v };
+                            setConfig({
+                              ...config,
+                              resultsWall: { ...config.resultsWall, items },
+                            });
+                          }}
+                        />
+                        <InputField
+                          label="Handle"
+                          value={rw.handle}
+                          onChange={(v) => {
+                            const items = [...config.resultsWall.items];
+                            items[idx] = { ...rw, handle: v };
+                            setConfig({
+                              ...config,
+                              resultsWall: { ...config.resultsWall, items },
+                            });
+                          }}
+                        />
+                        <InputField
+                          label="Metric"
+                          value={rw.metric}
+                          onChange={(v) => {
+                            const items = [...config.resultsWall.items];
+                            items[idx] = { ...rw, metric: v };
+                            setConfig({
+                              ...config,
+                              resultsWall: { ...config.resultsWall, items },
+                            });
+                          }}
+                        />
+                      </div>
+                      <TextareaField
+                        label="Quote"
+                        rows={2}
+                        value={rw.quote}
+                        onChange={(v) => {
+                          const items = [...config.resultsWall.items];
+                          items[idx] = { ...rw, quote: v };
+                          setConfig({
+                            ...config,
+                            resultsWall: { ...config.resultsWall, items },
+                          });
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Framework */}
+              <div className="space-y-4 border-t border-white/10 pt-6">
+                <h2 className="text-lg font-bold text-white">Agency Framework</h2>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <InputField
+                    label="Framework Title"
+                    value={config.framework.title}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        framework: { ...config.framework, title: v },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="Framework Subtitle"
+                    value={config.framework.subtitle}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        framework: { ...config.framework, subtitle: v },
+                      })
+                    }
+                  />
+                </div>
+                {config.framework.steps.map((fw, idx) => (
+                  <div
+                    key={fw.id}
+                    className="space-y-2 rounded-xl border border-white/10 bg-zinc-950 p-3.5"
+                  >
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      <InputField
+                        label="Number"
+                        value={fw.number}
+                        onChange={(v) => {
+                          const steps = [...config.framework.steps];
+                          steps[idx] = { ...fw, number: v };
+                          setConfig({ ...config, framework: { ...config.framework, steps } });
+                        }}
+                      />
+                      <div className="sm:col-span-2">
+                        <InputField
+                          label="Phase Title"
+                          value={fw.title}
+                          onChange={(v) => {
+                            const steps = [...config.framework.steps];
+                            steps[idx] = { ...fw, title: v };
+                            setConfig({ ...config, framework: { ...config.framework, steps } });
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <TextareaField
+                      label="Description"
+                      rows={2}
+                      value={fw.description}
+                      onChange={(v) => {
+                        const steps = [...config.framework.steps];
+                        steps[idx] = { ...fw, description: v };
+                        setConfig({ ...config, framework: { ...config.framework, steps } });
+                      }}
+                    />
+                    <TextareaField
+                      label="Highlights (one per line)"
+                      rows={3}
+                      value={fw.highlights.join('\n')}
+                      onChange={(v) => {
+                        const steps = [...config.framework.steps];
+                        steps[idx] = {
+                          ...fw,
+                          highlights: v.split('\n').map((s) => s.trim()).filter(Boolean),
+                        };
+                        setConfig({ ...config, framework: { ...config.framework, steps } });
+                      }}
+                    />
                   </div>
                 ))}
               </div>
@@ -2021,13 +2538,113 @@ export function AdminClient({
           {/* 6. PRICING & PROCESS */}
           {activeTab === 'pricing' && (
             <div className="space-y-6 rounded-2xl border border-white/10 bg-black p-6">
-              <h2 className="text-lg font-bold text-white">Pricing Tiers</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-lg font-bold text-white">
+                    Pricing Tiers ({config.pricing.tiers.length})
+                  </h2>
+                  <p className="text-xs text-zinc-400">
+                    Fully customize one-time sprints, monthly retainers, badges, prices, and features.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next: PricingTier = {
+                      id: `pr-${Date.now()}`,
+                      name: 'New Plan',
+                      badge: 'POPULAR',
+                      description: 'Describe who this plan is best for...',
+                      originalPrice: '',
+                      price: '$4,500',
+                      priceNote: 'per month',
+                      slotsText: 'Limited Availability',
+                      ctaText: 'GET STARTED',
+                      ctaHref: '#talk-to-us',
+                      highlighted: false,
+                      features: ['Feature 1', 'Feature 2', 'Feature 3'],
+                    };
+                    setConfig({
+                      ...config,
+                      pricing: {
+                        ...config.pricing,
+                        tiers: [...config.pricing.tiers, next],
+                      },
+                    });
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-500"
+                >
+                  <Plus className="h-3.5 w-3.5" /> Add Pricing Tier
+                </button>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <InputField
+                  label="Pricing Section Title"
+                  value={config.pricing.title}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      pricing: { ...config.pricing, title: v },
+                    })
+                  }
+                />
+                <InputField
+                  label="Pricing Section Subtitle"
+                  value={config.pricing.subtitle}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      pricing: { ...config.pricing, subtitle: v },
+                    })
+                  }
+                />
+              </div>
+
               <div className="space-y-4">
                 {config.pricing.tiers.map((tier: PricingTier, idx: number) => (
                   <div
                     key={tier.id}
                     className="space-y-3 rounded-xl border border-white/10 bg-zinc-950 p-4"
                   >
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2">
+                      <span className="text-xs font-bold text-indigo-300">
+                        Plan #{idx + 1} · {tier.name}
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <label className="flex items-center gap-1.5 text-xs text-zinc-300">
+                          <input
+                            type="checkbox"
+                            checked={Boolean(tier.highlighted)}
+                            onChange={(e) => {
+                              const tiers = [...config.pricing.tiers];
+                              tiers[idx] = { ...tier, highlighted: e.target.checked };
+                              setConfig({
+                                ...config,
+                                pricing: { ...config.pricing, tiers },
+                              });
+                            }}
+                            className="accent-indigo-600"
+                          />
+                          Highlight Card (Indigo Glow)
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const tiers = config.pricing.tiers.filter((_, i) => i !== idx);
+                            setConfig({
+                              ...config,
+                              pricing: { ...config.pricing, tiers },
+                            });
+                          }}
+                          className="rounded p-1 text-red-400 hover:bg-red-500/10"
+                          title="Delete Plan"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+
                     <div className="grid gap-3 sm:grid-cols-3">
                       <InputField
                         label="Tier Name"
@@ -2042,11 +2659,11 @@ export function AdminClient({
                         }}
                       />
                       <InputField
-                        label="Price"
-                        value={tier.price}
+                        label="Badge (e.g. SAVE $2,000 / MO)"
+                        value={tier.badge || ''}
                         onChange={(v) => {
                           const tiers = [...config.pricing.tiers];
-                          tiers[idx] = { ...tier, price: v };
+                          tiers[idx] = { ...tier, badge: v };
                           setConfig({
                             ...config,
                             pricing: { ...config.pricing, tiers },
@@ -2054,7 +2671,7 @@ export function AdminClient({
                         }}
                       />
                       <InputField
-                        label="Slots Badge"
+                        label="Availability / Slots Text"
                         value={tier.slotsText}
                         onChange={(v) => {
                           const tiers = [...config.pricing.tiers];
@@ -2066,6 +2683,73 @@ export function AdminClient({
                         }}
                       />
                     </div>
+
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <InputField
+                        label="Price (e.g. $3,500)"
+                        value={tier.price}
+                        onChange={(v) => {
+                          const tiers = [...config.pricing.tiers];
+                          tiers[idx] = { ...tier, price: v };
+                          setConfig({
+                            ...config,
+                            pricing: { ...config.pricing, tiers },
+                          });
+                        }}
+                      />
+                      <InputField
+                        label="Original Strikethrough Price (Optional)"
+                        value={tier.originalPrice || ''}
+                        onChange={(v) => {
+                          const tiers = [...config.pricing.tiers];
+                          tiers[idx] = { ...tier, originalPrice: v };
+                          setConfig({
+                            ...config,
+                            pricing: { ...config.pricing, tiers },
+                          });
+                        }}
+                      />
+                      <InputField
+                        label="Billing Period / Note (e.g. One-time sprint or per month)"
+                        value={tier.priceNote}
+                        onChange={(v) => {
+                          const tiers = [...config.pricing.tiers];
+                          tiers[idx] = { ...tier, priceNote: v };
+                          setConfig({
+                            ...config,
+                            pricing: { ...config.pricing, tiers },
+                          });
+                        }}
+                      />
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <InputField
+                        label="CTA Button Text"
+                        value={tier.ctaText}
+                        onChange={(v) => {
+                          const tiers = [...config.pricing.tiers];
+                          tiers[idx] = { ...tier, ctaText: v };
+                          setConfig({
+                            ...config,
+                            pricing: { ...config.pricing, tiers },
+                          });
+                        }}
+                      />
+                      <InputField
+                        label="CTA Button Link"
+                        value={tier.ctaHref}
+                        onChange={(v) => {
+                          const tiers = [...config.pricing.tiers];
+                          tiers[idx] = { ...tier, ctaHref: v };
+                          setConfig({
+                            ...config,
+                            pricing: { ...config.pricing, tiers },
+                          });
+                        }}
+                      />
+                    </div>
+
                     <TextareaField
                       label="Description"
                       value={tier.description}
@@ -2080,6 +2764,7 @@ export function AdminClient({
                     />
                     <TextareaField
                       label="Features (one per line)"
+                      rows={4}
                       value={tier.features.join('\n')}
                       onChange={(v) => {
                         const tiers = [...config.pricing.tiers];
@@ -2101,13 +2786,91 @@ export function AdminClient({
               </div>
 
               <div className="space-y-4 border-t border-white/10 pt-5">
-                <h2 className="text-lg font-bold text-white">Process Steps</h2>
+                <div className="flex items-center justify-between">
+                  <h2 className="text-lg font-bold text-white">Process Steps</h2>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setConfig({
+                        ...config,
+                        process: {
+                          ...config.process,
+                          steps: [
+                            ...config.process.steps,
+                            {
+                              id: `ps-${Date.now()}`,
+                              number: String(config.process.steps.length + 1).padStart(2, '0'),
+                              title: 'New Step',
+                              description: 'Describe this step...',
+                              visualTag: 'STEP',
+                            },
+                          ],
+                        },
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-3 py-1 text-xs text-white hover:bg-white/10"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add Step
+                  </button>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <InputField
+                    label="Process Section Title"
+                    value={config.process.title}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        process: { ...config.process, title: v },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="Process Section Subtitle"
+                    value={config.process.subtitle}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        process: { ...config.process, subtitle: v },
+                      })
+                    }
+                  />
+                </div>
                 {config.process.steps.map((step, idx) => (
                   <div
                     key={step.id}
                     className="space-y-3 rounded-xl border border-white/10 bg-zinc-950 p-4"
                   >
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-xs text-indigo-400">
+                        Step {step.number}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const steps = config.process.steps.filter((_, i) => i !== idx);
+                          setConfig({
+                            ...config,
+                            process: { ...config.process, steps },
+                          });
+                        }}
+                        className="rounded p-1 text-red-400 hover:bg-red-500/10"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <InputField
+                        label="Number"
+                        value={step.number}
+                        onChange={(v) => {
+                          const steps = [...config.process.steps];
+                          steps[idx] = { ...step, number: v };
+                          setConfig({
+                            ...config,
+                            process: { ...config.process, steps },
+                          });
+                        }}
+                      />
                       <InputField
                         label="Step Title"
                         value={step.title}
@@ -2163,7 +2926,7 @@ export function AdminClient({
 
               <div className="space-y-4 border-t border-white/10 pt-5">
                 <h2 className="text-lg font-bold text-white">
-                  Contact Form &amp; Estimate Budget Options
+                  Project Inquiry Form Text
                 </h2>
                 <div className="grid gap-3 sm:grid-cols-2">
                   <InputField
@@ -2188,19 +2951,13 @@ export function AdminClient({
                   />
                 </div>
                 <TextareaField
-                  label="Estimate Budget Dropdown Options (one per line)"
-                  rows={5}
-                  value={(config.intakeForm.budgetOptions || []).join('\n')}
+                  label="Form Subtitle"
+                  rows={2}
+                  value={config.intakeForm.subtitle}
                   onChange={(v) =>
                     setConfig({
                       ...config,
-                      intakeForm: {
-                        ...config.intakeForm,
-                        budgetOptions: v
-                          .split('\n')
-                          .map((s) => s.trim())
-                          .filter(Boolean),
-                      },
+                      intakeForm: { ...config.intakeForm, subtitle: v },
                     })
                   }
                 />
@@ -2235,6 +2992,29 @@ export function AdminClient({
                 >
                   <Plus className="h-3.5 w-3.5" /> Add Review
                 </button>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <InputField
+                  label="Reviews Section Title"
+                  value={config.reviews.title}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      reviews: { ...config.reviews, title: v },
+                    })
+                  }
+                />
+                <InputField
+                  label="Reviews Section Subtitle"
+                  value={config.reviews.subtitle}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      reviews: { ...config.reviews, subtitle: v },
+                    })
+                  }
+                />
               </div>
 
               <div className="space-y-4">
@@ -2358,6 +3138,39 @@ export function AdminClient({
                   </button>
                 </div>
 
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <InputField
+                    label="FAQ Title"
+                    value={config.faq.title}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        faq: { ...config.faq, title: v },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="FAQ Subtitle"
+                    value={config.faq.subtitle}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        faq: { ...config.faq, subtitle: v },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="FAQ Bottom CTA Text"
+                    value={config.faq.ctaText}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        faq: { ...config.faq, ctaText: v },
+                      })
+                    }
+                  />
+                </div>
+
                 {config.faq.items.map((fq, idx) => (
                   <div
                     key={fq.id}
@@ -2425,19 +3238,34 @@ export function AdminClient({
                 <h3 className="text-sm font-bold text-indigo-300">
                   /about Page
                 </h3>
-                <InputField
-                  label="About Title"
-                  value={config.pages.about.title}
-                  onChange={(v) =>
-                    setConfig({
-                      ...config,
-                      pages: {
-                        ...config.pages,
-                        about: { ...config.pages.about, title: v },
-                      },
-                    })
-                  }
-                />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <InputField
+                    label="About Title"
+                    value={config.pages.about.title}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pages: {
+                          ...config.pages,
+                          about: { ...config.pages.about, title: v },
+                        },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="Story Heading"
+                    value={config.pages.about.storyTitle}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pages: {
+                          ...config.pages,
+                          about: { ...config.pages.about, storyTitle: v },
+                        },
+                      })
+                    }
+                  />
+                </div>
                 <TextareaField
                   label="About Subtitle"
                   value={config.pages.about.subtitle}
@@ -2465,6 +3293,36 @@ export function AdminClient({
                     })
                   }
                 />
+                <div className="grid gap-2 sm:grid-cols-4">
+                  {config.pages.about.stats.map((st, idx) => (
+                    <div key={idx} className="space-y-1.5 rounded-lg border border-white/10 bg-black p-2.5">
+                      <InputField
+                        label={`Stat ${idx + 1} Value`}
+                        value={st.value}
+                        onChange={(v) => {
+                          const stats = [...config.pages.about.stats];
+                          stats[idx] = { ...st, value: v };
+                          setConfig({
+                            ...config,
+                            pages: { ...config.pages, about: { ...config.pages.about, stats } },
+                          });
+                        }}
+                      />
+                      <InputField
+                        label="Label"
+                        value={st.label}
+                        onChange={(v) => {
+                          const stats = [...config.pages.about.stats];
+                          stats[idx] = { ...st, label: v };
+                          setConfig({
+                            ...config,
+                            pages: { ...config.pages, about: { ...config.pages.about, stats } },
+                          });
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
                 <ImageField
                   label="About Hero Image"
                   value={config.pages.about.heroImage}
@@ -2511,6 +3369,34 @@ export function AdminClient({
                     })
                   }
                 />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <InputField
+                    label="Bottom CTA Title"
+                    value={config.pages.services.bottomCtaTitle}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pages: {
+                          ...config.pages,
+                          services: { ...config.pages.services, bottomCtaTitle: v },
+                        },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="Bottom CTA Text"
+                    value={config.pages.services.bottomCtaText}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pages: {
+                          ...config.pages,
+                          services: { ...config.pages.services, bottomCtaText: v },
+                        },
+                      })
+                    }
+                  />
+                </div>
                 <ImageField
                   label="Services Hero Image"
                   value={config.pages.services.heroImage}
@@ -2531,6 +3417,47 @@ export function AdminClient({
                 <h3 className="text-sm font-bold text-indigo-300">
                   /case-studies Page
                 </h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <InputField
+                    label="Page Title"
+                    value={config.pages.caseStudies.title}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pages: {
+                          ...config.pages,
+                          caseStudies: { ...config.pages.caseStudies, title: v },
+                        },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="Featured Metric Badge"
+                    value={config.pages.caseStudies.featuredMetric}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pages: {
+                          ...config.pages,
+                          caseStudies: { ...config.pages.caseStudies, featuredMetric: v },
+                        },
+                      })
+                    }
+                  />
+                </div>
+                <InputField
+                  label="Page Subtitle"
+                  value={config.pages.caseStudies.subtitle}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      pages: {
+                        ...config.pages,
+                        caseStudies: { ...config.pages.caseStudies, subtitle: v },
+                      },
+                    })
+                  }
+                />
                 <InputField
                   label="Featured Case Study Title"
                   value={config.pages.caseStudies.featuredTitle}
@@ -2581,11 +3508,101 @@ export function AdminClient({
                 />
               </div>
 
+              {/* Contact Page */}
+              <div className="space-y-3 rounded-xl border border-white/10 bg-zinc-950 p-4">
+                <h3 className="text-sm font-bold text-indigo-300">
+                  /contact Page
+                </h3>
+                <InputField
+                  label="Contact Title"
+                  value={config.pages.contact.title}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      pages: {
+                        ...config.pages,
+                        contact: { ...config.pages.contact, title: v },
+                      },
+                    })
+                  }
+                />
+                <TextareaField
+                  label="Contact Subtitle"
+                  rows={2}
+                  value={config.pages.contact.subtitle}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      pages: {
+                        ...config.pages,
+                        contact: { ...config.pages.contact, subtitle: v },
+                      },
+                    })
+                  }
+                />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <InputField
+                    label="Office Hours"
+                    value={config.pages.contact.officeHours}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pages: {
+                          ...config.pages,
+                          contact: { ...config.pages.contact, officeHours: v },
+                        },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="Response Time"
+                    value={config.pages.contact.responseTime}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pages: {
+                          ...config.pages,
+                          contact: { ...config.pages.contact, responseTime: v },
+                        },
+                      })
+                    }
+                  />
+                </div>
+              </div>
+
               {/* Privacy Policy */}
               <div className="space-y-3 rounded-xl border border-white/10 bg-zinc-950 p-4">
                 <h3 className="text-sm font-bold text-indigo-300">
                   /privacy-policy Page
                 </h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <InputField
+                    label="Page Title"
+                    value={config.pages.privacyPolicy.title}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pages: {
+                          ...config.pages,
+                          privacyPolicy: { ...config.pages.privacyPolicy, title: v },
+                        },
+                      })
+                    }
+                  />
+                  <InputField
+                    label="Effective Date"
+                    value={config.pages.privacyPolicy.effectiveDate}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pages: {
+                          ...config.pages,
+                          privacyPolicy: { ...config.pages.privacyPolicy, effectiveDate: v },
+                        },
+                      })
+                    }
+                  />
+                </div>
                 <TextareaField
                   label="Privacy Policy Body"
                   rows={5}
@@ -2671,6 +3688,67 @@ export function AdminClient({
                         personalBranding: {
                           ...config.pages.personalBranding,
                           subtitle: v,
+                        },
+                      },
+                    })
+                  }
+                />
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <InputField
+                    label="Retainer Package Title"
+                    value={config.pages.personalBranding.packageTitle}
+                    onChange={(v) =>
+                      setConfig({
+                        ...config,
+                        pages: {
+                          ...config.pages,
+                          personalBranding: {
+                            ...config.pages.personalBranding,
+                            packageTitle: v,
+                          },
+                        },
+                      })
+                    }
+                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    {config.pages.personalBranding.stats.slice(0, 2).map((st, idx) => (
+                      <InputField
+                        key={idx}
+                        label={st.label}
+                        value={st.value}
+                        onChange={(v) => {
+                          const stats = [...config.pages.personalBranding.stats];
+                          stats[idx] = { ...st, value: v };
+                          setConfig({
+                            ...config,
+                            pages: {
+                              ...config.pages,
+                              personalBranding: {
+                                ...config.pages.personalBranding,
+                                stats,
+                              },
+                            },
+                          });
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <TextareaField
+                  label="Retainer Package Features (one per line)"
+                  rows={4}
+                  value={config.pages.personalBranding.packageFeatures.join('\n')}
+                  onChange={(v) =>
+                    setConfig({
+                      ...config,
+                      pages: {
+                        ...config.pages,
+                        personalBranding: {
+                          ...config.pages.personalBranding,
+                          packageFeatures: v
+                            .split('\n')
+                            .map((s) => s.trim())
+                            .filter(Boolean),
                         },
                       },
                     })
